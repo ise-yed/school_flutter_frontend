@@ -41,7 +41,7 @@ class AuthServices {
           final user = UserModel.fromJson(userJson);
           await saveUserSession(accessToken: accessToken, user: user);
           if (user.id != null && user.id!.isNotEmpty && user.schoolId != null) {
-            // MessagingService.instance.onLogin(user.id!);
+            MessagingService.instance.onLogin(user.id!);
           }
           return user;
         }
@@ -114,7 +114,7 @@ class AuthServices {
         if (data['requires_school_selection'] == true) {
           final rawSchools = data['schools'] as List? ?? [];
           final schools = rawSchools
-              .whereType<Map>()
+              .whereType()
               .map(
                 (e) => SchoolOptionModel.fromJson(Map<String, dynamic>.from(e)),
               )
@@ -132,9 +132,9 @@ class AuthServices {
             userJson is Map<String, dynamic>) {
           final user = UserModel.fromJson(userJson);
           await saveUserSession(accessToken: accessToken, user: user);
-          // if (user.id != null && user.id!.isNotEmpty && user.schoolId != null) {
-          //   MessagingService.instance.onLogin(user.id!);
-          // }
+          if (user.id != null && user.id!.isNotEmpty && user.schoolId != null) {
+            MessagingService.instance.onLogin(user.id!);
+          }
           return ParentOtpVerifyResult(user: user);
         }
       }

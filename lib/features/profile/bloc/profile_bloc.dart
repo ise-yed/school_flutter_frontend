@@ -2,35 +2,34 @@ import 'package:bloc/bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:meta/meta.dart';
 import 'package:school_flutter_frontend/features/profile/model/notification_model.dart';
+import 'package:school_flutter_frontend/features/update/services/update_service.dart';
 
 import '../../../core/constants/app_setting.dart';
 import '../../../core/utils/app_error.dart';
 import '../../auth/models/user_model.dart';
-import '../model/app_const_setting_model.dart';
 import '../service/profile_service.dart';
 
 part 'profile_event.dart';
-
 part 'profile_state.dart';
 
 class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
   final ProfileService profileServices;
+  final UpdateService _updateService;
 
-  ProfileBloc(this.profileServices) : super(ProfileInitial()) {
+  ProfileBloc(this.profileServices, {UpdateService? updateService})
+    : _updateService = updateService ?? UpdateService(),
+      super(ProfileInitial()) {
     on<GetCurrentUserEvent>(_onGetCurrentUser);
     on<EditProfileEvent>(_onEditProfile);
-
-    on<ResetProfileBlocEvent>((event, emit) => emit(ProfileInitial()));
-
     on<UploadFileEvent>(_onUploadFile);
-
     on<NotificationDataEvent>(_onNotificationData);
     on<MarkNotificationAsReadEvent>(_onMarkNotificationAsRead);
     on<MarkAllNotificationsAsReadEvent>(_onMarkAllNotificationsAsRead);
+    on<CheckAppUpdateEvent>(_onCheckAppUpdate);
+    on<ResetProfileBlocEvent>((event, emit) => emit(ProfileInitial()));
   }
 
   /// -------------------- Get Current User --------------------
-
   Future<void> _onGetCurrentUser(
     GetCurrentUserEvent event,
     Emitter<ProfileState> emit,
@@ -110,9 +109,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     try {
       final updated = await profileServices.markNotificationAsRead(event.id);
       emit(MarkNotificationAsReadSuccessState(notification: updated));
-    } catch (e) {
-      // In case of error marking a single item, we avoid breaking the list UI
-    }
+    } catch (_) {}
   }
 
   Future<void> _onMarkAllNotificationsAsRead(
@@ -125,6 +122,13 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     } catch (e) {
       emit(NotificationDataFailedState(_errMsg(e)));
     }
+  }
+
+  Future<void> _onCheckAppUpdate(
+    CheckAppUpdateEvent event,
+    Emitter<ProfileState> emit,
+  ) async {
+    await _updateService.checkForUpdate();
   }
 
   String _errMsg(Object e) => getAppErrorMessage(e);

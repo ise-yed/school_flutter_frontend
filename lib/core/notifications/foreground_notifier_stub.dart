@@ -7,12 +7,12 @@ final FlutterLocalNotificationsPlugin localNotifications =
     FlutterLocalNotificationsPlugin();
 
 class ForegroundNotifier {
-  static const String channelId = 'nestak_alerts_v3';
-  static const String channelName = 'Nestak Alerts';
+  static const String channelId = 'school_alerts_v1';
+  static const String channelName = 'اعلان‌های سامانه مدرسه';
   static const String channelDescription =
-      'Important notifications for Nestak (sound + heads-up)';
+      'اطلاعیه‌های مهم مدرسه، هشدارهای حضور و غیاب و پرونده انضباطی';
 
-  static const Color notificationColor = Color(0xFFCD0012);
+  static const Color notificationColor = Color(0xFF00666F);
 
   static bool _initialized = false;
   static void Function(String? payload)? _onTap;
@@ -60,7 +60,6 @@ class ForegroundNotifier {
 
   static Future<void> init({void Function(String? payload)? onTap}) async {
     if (_initialized) {
-      // Allow updating the tap callback.
       _onTap = onTap;
       return;
     }
@@ -81,10 +80,8 @@ class ForegroundNotifier {
       },
     );
 
-    // Ask permissions (Android 13+ & iOS)
     await ensurePermission();
 
-    // Android: create a high-importance channel.
     const channel = AndroidNotificationChannel(
       channelId,
       channelName,
@@ -112,7 +109,6 @@ class ForegroundNotifier {
           .resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin
           >();
-      // Available on Android 13+. On older versions it returns null or throws.
       await androidPlugin?.requestNotificationsPermission();
     } catch (_) {}
   }

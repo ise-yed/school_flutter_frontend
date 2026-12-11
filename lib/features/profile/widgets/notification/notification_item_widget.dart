@@ -22,63 +22,19 @@ class NotificationsItemWidget extends StatelessWidget {
     String iconPath;
 
     switch (type) {
-      // Appointments - positive / ongoing
-      case 'appointment_created':
-      case 'appointment_rescheduled':
-      case 'appointment_reminder':
-      case 'reminder':
-        bgColor = const Color(0xFF2563EB); // Royal Blue
+      case 'announcement':
+        bgColor = AppColors.primary500;
+        iconPath = 'assets/icons/notification.svg';
+        break;
+
+      case 'attendance_alert':
+        bgColor = AppColors.yellow;
         iconPath = 'assets/icons/calendar.svg';
         break;
 
-      case 'appointment_confirmed':
-      case 'appointment_completed':
-        bgColor = const Color(0xFF059669); // Emerald Green
-        iconPath = 'assets/icons/check-circle.svg';
-        break;
-
-      // Appointments - negative
-      case 'appointment_cancelled':
-      case 'appointment_no_show':
-        bgColor = const Color(0xFFDC2626); // Crimson Red
+      case 'discipline_notice':
+        bgColor = AppColors.error;
         iconPath = 'assets/icons/warning.svg';
-        break;
-
-      // Payments
-      case 'payment_success':
-      case 'refund_success':
-        bgColor = const Color(0xFF10B981); // Mint Green
-        iconPath = 'assets/icons/cart.svg';
-        break;
-
-      case 'payment_failed':
-        bgColor = const Color(0xFFE11D48); // Rose Red
-        iconPath = 'assets/icons/warning.svg';
-        break;
-
-      // Chat
-      case 'chat_message_received':
-      case 'message':
-        bgColor = const Color(0xFF7C3AED); // Violet
-        iconPath = 'assets/icons/chat_2.svg';
-        break;
-
-      // Security / Account
-      case 'password_changed':
-      case 'password_reset_requested':
-        bgColor = const Color(0xFFD97706); // Amber
-        iconPath = 'assets/icons/lock.svg';
-        break;
-
-      // Legacy types
-      case 'ticket':
-        bgColor = AppColors.yellow;
-        iconPath = 'assets/icons/description.svg';
-        break;
-
-      case 'handover':
-        bgColor = Colors.blue;
-        iconPath = 'assets/icons/heart_fill.svg';
         break;
 
       default:

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
@@ -11,6 +12,10 @@ import '../models/app_version_info.dart';
 
 class UpdateService {
   static const String _versionEndpoint = 'app/version/latest/';
+
+  /// وضعیت سراسری وجود نسخه جدید برای نمایش بج آپدیت در صفحه پروفایل
+  static final ValueNotifier<AppVersionInfo?> availableUpdate =
+      ValueNotifier<AppVersionInfo?>(null);
 
   /// بررسی وجود آپدیت جدید
   /// بازگشت: [AppVersionInfo] اگر نسخه جدیدتری موجود باشد، در غیر این صورت null
@@ -26,23 +31,21 @@ class UpdateService {
       final currentBuildNumber = int.tryParse(packageInfo.buildNumber) ?? 1;
 
       if (serverVersion.versionCode > currentBuildNumber) {
+        availableUpdate.value = serverVersion;
         return serverVersion;
       }
+      availableUpdate.value = null;
       return null;
     } catch (e) {
-      // در صورت خطا (شبکه، سرور) بدون crash ادامه می‌دهیم
       return null;
     }
   }
 
   /// دانلود APK و نصب آن
-  /// [apkUrl] آدرس دانلود فایل APK
-  /// [onProgress] callback پیشرفت دانلود (۰.۰ تا ۱.۰)
   Future<void> downloadAndInstall(
     String apkUrl,
     void Function(double progress) onProgress,
   ) async {
-    // درخواست مجوز نصب از منابع ناشناس
     if (Platform.isAndroid) {
       final installStatus = await Permission.requestInstallPackages.status;
       if (!installStatus.isGranted) {
@@ -60,7 +63,6 @@ class UpdateService {
       await file.delete();
     }
 
-    // دانلود با پیشرفت
     await apiProvider.download(
       apkUrl,
       savePath,
@@ -70,13 +72,14 @@ class UpdateService {
         }
       },
       options: Options(
-        // برای URL های خارجی از token نیاز نیست
         headers: apkUrl.contains('media') ? null : {},
         receiveTimeout: const Duration(minutes: 10),
       ),
     );
 
-    // باز کردن فایل APK برای نصب
-    await OpenFilex.open(savePath, type: 'application/vnd.android.package-archive');
+    await OpenFilex.open(
+      savePath,
+      type: 'application/vnd.android.package-archive',
+    );
   }
 }

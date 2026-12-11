@@ -21,6 +21,8 @@ import 'package:school_flutter_frontend/features/profile/screens/update_screen.d
 import 'package:school_flutter_frontend/features/profile/widgets/logout_dialog.dart';
 import 'package:school_flutter_frontend/features/profile/widgets/profile_home_item_widget.dart';
 import 'package:school_flutter_frontend/features/root/root_screen.dart';
+import 'package:school_flutter_frontend/features/update/models/app_version_info.dart';
+import 'package:school_flutter_frontend/features/update/services/update_service.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -35,16 +37,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.initState();
     final bloc = BlocProvider.of<ProfileBloc>(context);
     bloc.add(GetCurrentUserEvent());
-    if (currentUserModel.schoolId != null) {
-      bloc.add(NotificationDataEvent(page: 1, limit: 20, callSeen: false));
-    }
+    bloc.add(CheckAppUpdateEvent());
   }
 
   @override
   Widget build(BuildContext context) {
-    final bool hasUpdate =
-        (int.tryParse(appBuildVersion) ?? 0) <
-        (appConstSetting.currentVersion ?? 0);
     final bool isRTL = Directionality.of(context) == ui.TextDirection.rtl;
     final List<FilterModel> languageOptions = [
       FilterModel(name: 'language_fa'.tr(), code: AppLanguages.codeFa),
@@ -321,7 +318,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                       .colorScheme
                                       .shadow,
                                   buttonStyleDataPadding:
-                                      EdgeInsetsDirectional.only(end: 0),
+                                      const EdgeInsetsDirectional.only(end: 0),
                                   height: 52,
                                   dataList: languageOptions,
                                   hintText: "select_language".tr(),
@@ -349,17 +346,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               ),
                             ],
                           ),
-                          ProfileHomeItem(
-                            showRedDot: hasUpdate,
-                            iconPath: "assets/icons/reload.svg",
-                            title: "update".tr(),
-                            onTap: () {
-                              goScreen(
-                                context: context,
-                                screen: UpdateScreen(
-                                  hasUpdate: hasUpdate,
-                                  showBack: true,
-                                ),
+                          ValueListenableBuilder<AppVersionInfo?>(
+                            valueListenable: UpdateService.availableUpdate,
+                            builder: (context, updateInfo, _) {
+                              final hasUpdate = updateInfo != null;
+                              return ProfileHomeItem(
+                                showRedDot: hasUpdate,
+                                iconPath: "assets/icons/reload.svg",
+                                title: "update".tr(),
+                                onTap: () {
+                                  goScreen(
+                                    context: context,
+                                    screen: UpdateScreen(
+                                      hasUpdate: hasUpdate,
+                                      showBack: true,
+                                    ),
+                                  );
+                                },
                               );
                             },
                           ),

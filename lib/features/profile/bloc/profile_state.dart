@@ -1,9 +1,9 @@
 part of 'profile_bloc.dart';
 
 @immutable
-abstract class ProfileState {}
+sealed class ProfileState {}
 
-class ProfileInitial extends ProfileState {}
+final class ProfileInitial extends ProfileState {}
 
 /// -------------------- Get Current User --------------------
 class GetCurrentUserLoading extends ProfileState {}
@@ -37,16 +37,17 @@ class EditProfileError extends ProfileState {
 }
 
 /// -------------------- Upload File --------------------
-
 class UploadFileLoading extends ProfileState {
   final int tempId;
   final double progress;
+
   UploadFileLoading(this.tempId, this.progress);
 }
 
 class UploadFileSuccess extends ProfileState {
   final int tempId;
   final String fileName;
+
   UploadFileSuccess({required this.tempId, required this.fileName});
 }
 
@@ -57,22 +58,7 @@ class UploadFileError extends ProfileState {
   UploadFileError({required this.tempId, required this.message});
 }
 
-/// -------------------- App Const Setting --------------------
-class AppConstSettingLoading extends ProfileState {}
-
-class AppConstSettingSuccess extends ProfileState {
-  final AppConstSettingModel appConstSetting;
-
-  AppConstSettingSuccess(this.appConstSetting);
-}
-
-class AppConstSettingError extends ProfileState {
-  final String message;
-
-  AppConstSettingError(this.message);
-}
-
-// ! notification
+/// -------------------- Notifications --------------------
 class NotificationDataLoadingState extends ProfileState {}
 
 class NotificationDataSuccessState extends ProfileState {
@@ -97,16 +83,4 @@ class MarkAllNotificationsAsReadSuccessState extends ProfileState {
   final int count;
 
   MarkAllNotificationsAsReadSuccessState({required this.count});
-}
-
-class SeenNotificationLoadingState extends ProfileState {}
-
-class SeenNotificationSuccessState extends ProfileState {
-  SeenNotificationSuccessState();
-}
-
-class SeecNotificationFailedState extends ProfileState {
-  final String message;
-
-  SeecNotificationFailedState(this.message);
 }

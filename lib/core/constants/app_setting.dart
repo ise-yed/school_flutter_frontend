@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:school_flutter_frontend/features/profile/model/app_const_setting_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/auth/models/user_model.dart';
@@ -20,7 +19,6 @@ final String appVersion = '1.0.0';
 final String appBuildVersion = '1';
 // ------------------------------------------------
 UserModel currentUserModel = UserModel();
-AppConstSettingModel appConstSetting = const AppConstSettingModel();
 
 // ------------------------------------------------
 Future<void> initGlobalSettings() async {
