@@ -139,6 +139,60 @@ class UserModel {
     );
   }
 
+  UserModel copyWith({
+    String? id,
+    String? username,
+    String? email,
+    String? firstName,
+    String? lastName,
+    String? fullName,
+    bool? isVerified,
+    bool? isActive,
+    String? role,
+    int? schoolId,
+    String? avatar,
+    String? name,
+    String? phoneNumber,
+    String? address,
+    String? firebaseToken,
+    DateTime? subscriptionPurchaseDate,
+    DateTime? subscriptionExpireDate,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) {
+    final fName = firstName ?? this.firstName;
+    final lName = lastName ?? this.lastName;
+    String? combinedFull = fullName;
+    if (combinedFull == null && (fName != null || lName != null)) {
+      final c = '${fName ?? ''} ${lName ?? ''}'.trim();
+      if (c.isNotEmpty) combinedFull = c;
+    }
+
+    return UserModel(
+      id: id ?? this.id,
+      username: username ?? this.username,
+      email: email ?? this.email,
+      firstName: fName,
+      lastName: lName,
+      fullName: combinedFull ?? this.fullName,
+      isVerified: isVerified ?? this.isVerified,
+      isActive: isActive ?? this.isActive,
+      role: role ?? this.role,
+      schoolId: schoolId ?? this.schoolId,
+      avatar: avatar ?? this.avatar,
+      name: combinedFull ?? this.name,
+      phoneNumber: phoneNumber ?? this.phoneNumber,
+      address: address ?? this.address,
+      firebaseToken: firebaseToken ?? this.firebaseToken,
+      subscriptionPurchaseDate:
+          subscriptionPurchaseDate ?? this.subscriptionPurchaseDate,
+      subscriptionExpireDate:
+          subscriptionExpireDate ?? this.subscriptionExpireDate,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
   Map<String, dynamic> toJson() {
     return {
       'id': id,

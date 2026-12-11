@@ -16,7 +16,9 @@ class NetworkManager {
     Duration timeout = const Duration(seconds: 2),
   }) async {
     final status = await _connectivity.checkConnectivity();
-    if (status == ConnectivityResult.none) return false;
+    if (status.contains(ConnectivityResult.none) && status.length == 1) {
+      return false;
+    }
 
     if (kIsWeb) return true;
 

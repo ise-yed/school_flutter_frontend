@@ -22,7 +22,7 @@ class RemindersAppbarWidget extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: horizontalPadding!.w),
       child: SizedBox(
-        height: 72.h,
+        height: 52.h,
         width: MediaQuery.of(context).size.width,
         child: Row(
           spacing: 8.w,
@@ -41,7 +41,7 @@ class RemindersAppbarWidget extends StatelessWidget {
                     titleAppbar ??
                     Theme.of(
                       context,
-                    ).textTheme.headlineMedium!.copyWith(fontSize: 17.5.sp),
+                    ).textTheme.headlineMedium!.copyWith(fontSize: 15.sp),
               ),
             ),
             trailingIcon != null

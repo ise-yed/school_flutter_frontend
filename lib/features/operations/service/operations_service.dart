@@ -1,14 +1,63 @@
-import 'package:dio/dio.dart';
+import 'dart:async';
 
-import '../../../core/utils/api_provider.dart';
-import '../../../core/utils/app_error.dart';
-import '../../schools/models/school_models.dart';
-import '../models/operations_models.dart';
+import 'package:dio/dio.dart';
+import 'package:school_flutter_frontend/core/utils/api_provider.dart';
+import 'package:school_flutter_frontend/core/utils/app_error.dart';
+import 'package:school_flutter_frontend/features/operations/models/operations_models.dart';
+import 'package:school_flutter_frontend/features/schools/models/school_models.dart';
+import 'package:school_flutter_frontend/features/students/models/student_models.dart';
 
 class OperationsService {
   Never _rethrow(DioException e) {
     if (e.error is AppException) throw e.error as AppException;
     throw AppException(AppErrorCode.unknown, serverMessage: e.message);
+  }
+
+  Future<PaginatedResponse<ClassroomModel>> getClassrooms({
+    int page = 1,
+    bool? isActive,
+  }) async {
+    try {
+      final Map<String, dynamic> params = {'page': page};
+      if (isActive != null) params['is_active'] = isActive;
+
+      final res = await apiProvider.get(
+        'schools/classrooms/',
+        queryParameters: params,
+      );
+      return PaginatedResponse.fromJson(res.data, ClassroomModel.fromJson);
+    } on DioException catch (e) {
+      _rethrow(e);
+    }
+  }
+
+  Future<PaginatedResponse<GradeModel>> getGrades({int page = 1}) async {
+    try {
+      final res = await apiProvider.get(
+        'schools/grades/',
+        queryParameters: {'page': page},
+      );
+      return PaginatedResponse.fromJson(res.data, GradeModel.fromJson);
+    } on DioException catch (e) {
+      _rethrow(e);
+    }
+  }
+
+  Future<PaginatedResponse<StudentModel>> getStudents({
+    int page = 1,
+    int? classroomId,
+    bool? isActive,
+  }) async {
+    try {
+      final Map<String, dynamic> params = {'page': page};
+      if (classroomId != null) params['classroom'] = classroomId;
+      if (isActive != null) params['is_active'] = isActive;
+
+      final res = await apiProvider.get('students/', queryParameters: params);
+      return PaginatedResponse.fromJson(res.data, StudentModel.fromJson);
+    } on DioException catch (e) {
+      _rethrow(e);
+    }
   }
 
   // ==================== ۱. حضور و غیاب (Attendance) ====================

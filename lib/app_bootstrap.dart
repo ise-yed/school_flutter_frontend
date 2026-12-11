@@ -6,7 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:school_flutter_frontend/core/notifications/firebase_web_options.dart';
+import 'package:school_flutter_frontend/firebase_options.dart';
+import 'package:school_flutter_frontend/features/schools/bloc/schools_bloc.dart';
+import 'package:school_flutter_frontend/features/schools/service/school_service.dart';
 
 import 'core/constants/app_setting.dart';
 import 'core/localization/locale_initializer.dart';
@@ -14,6 +16,8 @@ import 'core/localization/locale_initializer.dart';
 import 'features/auth/bloc/auth_bloc.dart';
 import 'features/auth/service/auth_service.dart';
 
+import 'features/operations/bloc/operations_bloc.dart';
+import 'features/operations/service/operations_service.dart';
 import 'features/profile/bloc/profile_bloc.dart';
 import 'features/profile/service/profile_service.dart';
 
@@ -29,11 +33,9 @@ Future<void> bootstrap() async {
   bool isFirebaseInitialized = false;
   try {
     if (Firebase.apps.isEmpty) {
-      if (kIsWeb) {
-        await Firebase.initializeApp(options: firebaseWebOptions);
-      } else {
-        await Firebase.initializeApp();
-      }
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
     }
     isFirebaseInitialized = Firebase.apps.isNotEmpty;
   } catch (e, stackTrace) {
@@ -61,9 +63,14 @@ Future<void> bootstrap() async {
       child: MultiBlocProvider(
         providers: [
           BlocProvider<AuthBloc>(create: (context) => AuthBloc(AuthServices())),
-
+          BlocProvider<OperationsBloc>(
+            create: (context) => OperationsBloc(OperationsService()),
+          ),
           BlocProvider<ProfileBloc>(
             create: (context) => ProfileBloc(ProfileService()),
+          ),
+          BlocProvider<SchoolsBloc>(
+            create: (context) => SchoolsBloc(SchoolService()),
           ),
         ],
         child: ScreenUtilInit(

@@ -9,11 +9,50 @@ import '../model/notification_model.dart';
 
 class ProfileService {
   Future<UserModel> getCurrentUser() async {
-    return currentUserModel;
+    if (!isLogin.value) return currentUserModel;
+    try {
+      final res = await apiProvider.get('accounts/me/');
+      if (res.data is Map) {
+        final updated = UserModel.fromJson(
+          Map<String, dynamic>.from(res.data as Map),
+        );
+        await updateStoredUser(updated);
+        return updated;
+      }
+      return currentUserModel;
+    } on DioException catch (e) {
+      if (e.error is AppException) throw e.error as AppException;
+      throw AppException(AppErrorCode.unknown, serverMessage: e.message);
+    }
   }
 
   Future<UserModel> editProfile({required UserModel user}) async {
-    return currentUserModel;
+    final Map<String, dynamic> data = {
+      if (user.firstName != null) 'first_name': user.firstName!.trim(),
+      if (user.lastName != null) 'last_name': user.lastName!.trim(),
+      if (user.phoneNumber != null) 'phone_number': user.phoneNumber!.trim(),
+    };
+
+    try {
+      final res = await apiProvider.patch('accounts/me/', data: data);
+      if (res.data is Map) {
+        final resMap = Map<String, dynamic>.from(res.data as Map);
+        final updated = UserModel.fromJson(resMap);
+        await updateStoredUser(updated);
+        return updated;
+      }
+
+      final updated = currentUserModel.copyWith(
+        firstName: user.firstName,
+        lastName: user.lastName,
+        phoneNumber: user.phoneNumber,
+      );
+      await updateStoredUser(updated);
+      return updated;
+    } on DioException catch (e) {
+      if (e.error is AppException) throw e.error as AppException;
+      throw AppException(AppErrorCode.unknown, serverMessage: e.message);
+    }
   }
 
   Future<String> uploadFile(

@@ -11,6 +11,7 @@ const _publicAuthPaths = [
   'accounts/auth/staff/login/',
   'accounts/auth/parent/otp/request/',
   'accounts/auth/parent/otp/verify/',
+  'app/version/',
 ];
 
 bool isPublicAuthPath(String path) =>
@@ -25,7 +26,7 @@ class ConnectivityAndErrorInterceptor extends Interceptor {
     RequestInterceptorHandler handler,
   ) async {
     final status = await _connectivity.checkConnectivity();
-    if (status == ConnectivityResult.none) {
+    if (status.contains(ConnectivityResult.none) && status.length == 1) {
       return handler.reject(
         DioException(
           requestOptions: options,
@@ -48,13 +49,16 @@ class ConnectivityAndErrorInterceptor extends Interceptor {
   }
 
   @override
-  void onResponse(Response response, ResponseInterceptorHandler handler) {
+  void onResponse(
+    Response response,
+    ResponseInterceptorHandler handler,
+  ) {
     final sc = response.statusCode ?? 0;
     if (sc >= 200 && sc < 300) {
       return handler.next(response);
     }
 
-    // اگر توکن کاربر در یک مسیر محافظت‌شده منقضی شده باشد (401)، نشست را پاک می‌کنیم
+    // اگر توکن ۳۰ روزه منقضی شده باشد (401)، نشست کاربر را پاک می‌کنیم
     if (sc == 401 && !isPublicAuthPath(response.requestOptions.path)) {
       clearUserSession();
     }
@@ -76,7 +80,7 @@ class ConnectivityAndErrorInterceptor extends Interceptor {
         requestOptions: response.requestOptions,
         response: response,
         error: AppException(
-          _mapStatus(sc),
+          _mapStatus(response.statusCode ?? sc),
           serverMessage: serverMessage,
           serverErrorCode: serverErrorCode,
           errors: errors,
@@ -87,7 +91,10 @@ class ConnectivityAndErrorInterceptor extends Interceptor {
   }
 
   @override
-  void onError(DioException err, ErrorInterceptorHandler handler) {
+  void onError(
+    DioException err,
+    ErrorInterceptorHandler handler,
+  ) {
     if (err.error is AppException) {
       return handler.next(err);
     }
@@ -145,6 +152,7 @@ class ConnectivityAndErrorInterceptor extends Interceptor {
       if (code == 401 && !isPublicAuthPath(err.requestOptions.path)) {
         clearUserSession();
       }
+
       final mapped = _mapStatus(code);
       final data = err.response?.data;
       final serverMessage = _extractMessage(
@@ -253,3 +261,4 @@ class ConnectivityAndErrorInterceptor extends Interceptor {
     }
   }
 }
+

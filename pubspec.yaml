@@ -2,7 +2,7 @@ name: school_flutter_frontend
 description: "A new Flutter project."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
-publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+publish_to: "none" # Remove this line if you wish to publish to pub.dev
 
 # The following defines the version and build number for your application.
 # A version number is three numbers separated by dots, like 1.2.43
@@ -59,6 +59,9 @@ dependencies:
   badges: ^3.1.2
   file_picker: ^13.1.0
   app_links:
+  open_filex: ^4.5.0
+  permission_handler: ^11.3.1
+  package_info_plus: ^10.2.2
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
@@ -73,13 +76,23 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.3
+
+flutter_launcher_icons:
+  android: true
+  image_path: "assets/logo/app_icon.png"
+  min_sdk_android: 21
+  web:
+    generate: true
+    image_path: "assets/logo/app_icon.png"
+  adaptive_icon_background: "#001432"
+  adaptive_icon_foreground: assets/logo/app_icon_foreground.png
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
 
 # The following section is specific to Flutter packages.
 flutter:
-
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
   # the material Icons class.

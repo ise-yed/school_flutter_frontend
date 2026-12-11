@@ -1,27 +1,26 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart' as ui;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:school_flutter_frontend/core/constants/app_constants.dart';
+import 'package:school_flutter_frontend/core/constants/app_setting.dart';
+import 'package:school_flutter_frontend/core/localization/locale_initializer.dart';
 import 'package:school_flutter_frontend/core/themes/app_colors.dart';
 import 'package:school_flutter_frontend/core/utils/navigator.dart';
+import 'package:school_flutter_frontend/core/widgets/app_cached_image.dart';
 import 'package:school_flutter_frontend/core/widgets/dropdown.dart';
+import 'package:school_flutter_frontend/core/widgets/notification_bell_button.dart';
 import 'package:school_flutter_frontend/core/widgets/reminders_appbar_widget.dart';
 import 'package:school_flutter_frontend/features/profile/bloc/profile_bloc.dart';
+import 'package:school_flutter_frontend/features/profile/screens/edit_profile_screen.dart';
 import 'package:school_flutter_frontend/features/profile/screens/notification_screen.dart';
 import 'package:school_flutter_frontend/features/profile/screens/update_screen.dart';
+import 'package:school_flutter_frontend/features/profile/widgets/logout_dialog.dart';
 import 'package:school_flutter_frontend/features/profile/widgets/profile_home_item_widget.dart';
-import 'package:flutter/widgets.dart' as ui;
-
-import '../../../core/constants/app_constants.dart';
-import '../../../core/constants/app_setting.dart';
-import '../../../core/widgets/app_cached_image.dart';
-import '../../root/root_screen.dart';
-import '../widgets/logout_dialog.dart';
-import 'edit_profile_screen.dart';
-
-import 'package:school_flutter_frontend/core/localization/locale_initializer.dart';
+import 'package:school_flutter_frontend/features/root/root_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -36,10 +35,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.initState();
     final bloc = BlocProvider.of<ProfileBloc>(context);
     bloc.add(GetCurrentUserEvent());
-    bloc.add(NotificationDataEvent(page: 1, limit: 2, callSeen: false));
+    if (currentUserModel.schoolId != null) {
+      bloc.add(NotificationDataEvent(page: 1, limit: 20, callSeen: false));
+    }
   }
-
-  bool? answeredTicket = false;
 
   @override
   Widget build(BuildContext context) {
@@ -55,6 +54,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         context.locale.languageCode == AppLanguages.fa.languageCode
         ? 'language_fa'.tr()
         : 'language_en'.tr();
+
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
@@ -64,6 +64,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               RemindersAppbarWidget(
                 title: "user_account".tr(),
                 leadingIcon: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
                   onTap: () {
                     if (Navigator.canPop(context)) {
                       Navigator.pop(context);
@@ -84,65 +85,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
                 ),
-                trailingIcon: GestureDetector(
-                  onTap: () {
-                    goScreen(context: context, screen: NotificationScreen());
-                  },
-                  child: Stack(
-                    children: [
-                      SizedBox(
-                        height: 28.h,
-                        child: SvgPicture.asset(
-                          "assets/icons/notification.svg",
-                          width: 24.w,
-                          height: 24.h,
-                          colorFilter: ColorFilter.mode(
-                            Theme.of(context).colorScheme.onSurface,
-                            BlendMode.srcIn,
-                          ),
-                        ),
-                      ),
-                      // if (hasBadge)
-                      BlocBuilder<ProfileBloc, ProfileState>(
-                        buildWhen: (previous, current) =>
-                            current is NotificationDataSuccessState ||
-                            current is NotificationDataLoadingState ||
-                            current is NotificationDataFailedState,
-                        builder: (context, state) {
-                          if (state is NotificationDataSuccessState) {
-                            bool hasBadge =
-                                (state.notificationModel != null &&
-                                state.notificationModel!.unseen != 0);
-                            return hasBadge
-                                ? Positioned(
-                                    right: 1.w,
-                                    top: 0.h,
-                                    child: Container(
-                                      width: 11.w,
-                                      height: 11.h,
-                                      decoration: BoxDecoration(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .primary,
-                                        shape: BoxShape.circle,
-                                        border: Border.all(
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .shadow,
-                                          width: 1.5,
-                                        ),
-                                      ),
-                                    ),
-                                  )
-                                : SizedBox.shrink();
-                          } else {
-                            return SizedBox.shrink();
-                          }
-                        },
-                      ),
-                    ],
-                  ),
-                ),
+                trailingIcon: currentUserModel.schoolId == null
+                    ? SizedBox(width: 24.w, height: 24.h)
+                    : const NotificationBellButton(),
               ),
               BlocBuilder<ProfileBloc, ProfileState>(
                 buildWhen: (previous, current) =>
@@ -159,10 +104,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: Theme.of(context).colorScheme.primary
-                          .withOpacity(0.12),
+                          .withValues(alpha: 0.12),
                       border: Border.all(
                         color: Theme.of(context).colorScheme.primary
-                            .withOpacity(0.25),
+                            .withValues(alpha: 0.25),
                         width: 2,
                       ),
                     ),
@@ -179,28 +124,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   );
 
-                  String displayName = '';
-                  if (user.fullName != null &&
-                      user.fullName!.trim().isNotEmpty) {
-                    displayName = user.fullName!.trim();
-                  } else if (user.firstName != null &&
-                      user.firstName!.trim().isNotEmpty) {
-                    displayName = '${user.firstName} ${user.lastName ?? ''}'
-                        .trim();
-                  } else if (user.email != null &&
-                      user.email!.trim().isNotEmpty) {
-                    displayName = user.email!.trim();
-                  }
-
-                  String subInfo = '';
-                  if (user.phoneNumber != null &&
-                      user.phoneNumber!.trim().isNotEmpty) {
-                    subInfo = user.phoneNumber!.trim();
-                  } else if (user.email != null &&
-                      user.email!.trim().isNotEmpty &&
-                      displayName != user.email) {
-                    subInfo = user.email!.trim();
-                  }
+                  final String displayName = user.displayName;
+                  final String roleTitle = user.roleDisplayFa;
+                  final String subInfo =
+                      (user.phoneNumber != null &&
+                          user.phoneNumber!.trim().isNotEmpty)
+                      ? user.phoneNumber!.trim()
+                      : (user.username ?? '');
 
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -224,6 +154,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         Text(
                           displayName,
                           style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                      ],
+                      if (roleTitle.isNotEmpty) ...[
+                        SizedBox(height: 4.h),
+                        Text(
+                          roleTitle,
+                          style: Theme.of(context).textTheme.labelMedium
+                              ?.copyWith(color: AppColors.primary500),
                         ),
                       ],
                       if (subInfo.isNotEmpty) ...[
@@ -281,20 +219,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               ),
                             ),
                           ),
-                          SizedBox(height: 8.h),
-                          ProfileHomeItem(
-                            iconPath: "assets/icons/lock.svg",
-                            title: "change_password".tr(),
-                            onTap: () {
-                              // goScreen(
-                              //   context: context,
-                              //   screen: ChangePasswordScreen(
-                              //     isReset: false,
-                              //     email: currentUserModel.email,
-                              //   ),
-                              // );
-                            },
-                          ),
+                          if (currentUserModel.schoolId != null) ...[
+                            SizedBox(height: 8.h),
+                            ProfileHomeItem(
+                              iconPath: "assets/icons/notification.svg",
+                              title: "notifications".tr(),
+                              onTap: () => goScreen(
+                                context: context,
+                                screen: const NotificationScreen(),
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -304,7 +239,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
               SizedBox(height: 28.h),
               Container(
                 margin: EdgeInsets.symmetric(horizontal: 24.w),
-                // height: 302.h,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -352,9 +286,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     },
                                     thumbColor: AppColors.primary400,
                                     inactiveThumbColor: Colors.grey.shade500,
-                                    // !must check
-                                    activeColor: AppColors.primary400
-                                        .withOpacity(0.4),
+                                    activeTrackColor: AppColors.primary400
+                                        .withValues(alpha: 0.4),
                                   ),
                                 ),
                               ),
@@ -362,7 +295,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             iconPath: "assets/icons/half_moon.svg",
                             title: "dark_mode".tr(),
                           ),
-
                           Row(
                             children: [
                               SizedBox(
@@ -377,17 +309,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 ),
                               ),
                               SizedBox(width: 8.w),
-
                               Expanded(
                                 child: DropdownWidget(
                                   invertIconOnOpen: true,
-
                                   defaultTitle: defaultLanguageTitle,
                                   hintTextstyle: Theme.of(context)
                                       .textTheme
                                       .titleMedium
                                       ?.copyWith(fontWeight: FontWeight.w600),
-
                                   buttonStyleDataColor: Theme.of(context)
                                       .colorScheme
                                       .shadow,
@@ -420,7 +349,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               ),
                             ],
                           ),
-
                           ProfileHomeItem(
                             showRedDot: hasUpdate,
                             iconPath: "assets/icons/reload.svg",
@@ -434,15 +362,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 ),
                               );
                             },
-                          ),
-                          BlocListener<ProfileBloc, ProfileState>(
-                            listener: (context, state) {},
-                            child: ProfileHomeItem(
-                              onTap: () {},
-                              showRedDot: answeredTicket!,
-                              iconPath: "assets/icons/headphones.svg",
-                              title: "support".tr(),
-                            ),
                           ),
                           ProfileHomeItem(
                             iconPath: "assets/icons/logout.svg",

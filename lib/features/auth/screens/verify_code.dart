@@ -121,7 +121,9 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
               children: [
                 Text(
                   isEn ? 'Select School' : 'انتخاب مدرسه',
-                  style: theme.textTheme.bodyLarge?.copyWith(fontSize: 18.sp),
+                  style: theme.textTheme.headlineMedium?.copyWith(
+                    fontSize: 18.sp,
+                  ),
                 ),
                 SizedBox(height: 6.h),
                 Text(
@@ -253,7 +255,7 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
                     SizedBox(height: 56.h),
                     Text(
                       "verify_code".tr(),
-                      style: Theme.of(context).textTheme.bodyLarge,
+                      style: Theme.of(context).textTheme.headlineMedium,
                     ),
                     SizedBox(height: 14.h),
                     RichText(

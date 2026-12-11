@@ -20,6 +20,8 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     on<GetCurrentUserEvent>(_onGetCurrentUser);
     on<EditProfileEvent>(_onEditProfile);
 
+    on<ResetProfileBlocEvent>((event, emit) => emit(ProfileInitial()));
+
     on<UploadFileEvent>(_onUploadFile);
 
     on<NotificationDataEvent>(_onNotificationData);
@@ -28,6 +30,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
   }
 
   /// -------------------- Get Current User --------------------
+
   Future<void> _onGetCurrentUser(
     GetCurrentUserEvent event,
     Emitter<ProfileState> emit,
@@ -38,7 +41,8 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
       currentUserModel = user;
       emit(GetCurrentUserSuccess(user));
     } catch (e) {
-      emit(GetCurrentUserError(_errMsg(e)));
+      final code = e is AppException ? e.code : AppErrorCode.unknown;
+      emit(GetCurrentUserError(_errMsg(e), errorCode: code));
     }
   }
 

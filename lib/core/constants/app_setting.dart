@@ -73,6 +73,11 @@ Future<void> saveUserSession({
   isLogin.value = true;
 }
 
+Future<void> updateStoredUser(UserModel user) async {
+  await prefs.setString(AppConstants.userDataJson, jsonEncode(user.toJson()));
+  currentUserModel = user;
+}
+
 Future<void> clearUserSession() async {
   await prefs.remove(AppConstants.userToken);
   await prefs.remove(AppConstants.userDataJson);

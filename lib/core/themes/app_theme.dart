@@ -115,6 +115,33 @@ class AppTheme {
           ),
         ),
       ),
+      appBarTheme: AppBarTheme(
+        backgroundColor: Colors.transparent,
+        elevation: 0.0,
+        centerTitle: true,
+        titleTextStyle: TextStyle(
+          fontSize: 16.sp,
+          fontWeight: FontWeight.w700,
+          fontFamily: 'IRANYekan',
+          color: AppColors.text700Light,
+        ),
+      ),
+      tabBarTheme: TabBarThemeData(
+        indicatorSize: TabBarIndicatorSize.label,
+        labelColor: AppColors.primary500,
+        unselectedLabelColor: AppColors.text500Light,
+        labelPadding: EdgeInsets.symmetric(horizontal: 12.w),
+        labelStyle: TextStyle(
+          fontSize: 12.5.sp,
+          fontWeight: FontWeight.w700,
+          fontFamily: 'IRANYekan',
+        ),
+        unselectedLabelStyle: TextStyle(
+          fontSize: 12.5.sp,
+          fontWeight: FontWeight.w500,
+          fontFamily: 'IRANYekan',
+        ),
+      ),
       textTheme: TextTheme(
         bodyMedium: LightAppTextStyles.bodyMedium,
         labelMedium: LightAppTextStyles.labelMedium,
@@ -213,6 +240,33 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12.r),
           ),
+        ),
+      ),
+      appBarTheme: AppBarTheme(
+        backgroundColor: Colors.transparent,
+        elevation: 0.0,
+        centerTitle: true,
+        titleTextStyle: TextStyle(
+          fontSize: 16.sp,
+          fontWeight: FontWeight.w700,
+          fontFamily: 'IRANYekan',
+          color: AppColors.text700Dark,
+        ),
+      ),
+      tabBarTheme: TabBarThemeData(
+        indicatorSize: TabBarIndicatorSize.label,
+        labelColor: AppColors.primary300,
+        unselectedLabelColor: AppColors.text500Dark,
+        labelPadding: EdgeInsets.symmetric(horizontal: 12.w),
+        labelStyle: TextStyle(
+          fontSize: 12.5.sp,
+          fontWeight: FontWeight.w700,
+          fontFamily: 'IRANYekan',
+        ),
+        unselectedLabelStyle: TextStyle(
+          fontSize: 12.5.sp,
+          fontWeight: FontWeight.w500,
+          fontFamily: 'IRANYekan',
         ),
       ),
       textTheme: TextTheme(

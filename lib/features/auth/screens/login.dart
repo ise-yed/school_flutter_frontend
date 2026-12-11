@@ -136,7 +136,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       isEn
                           ? 'School Management System'
                           : 'سامانه یکپارچه مدیریت مدرسه',
-                      style: theme.textTheme.bodyLarge?.copyWith(
+                      style: theme.textTheme.headlineMedium?.copyWith(
                         fontSize: 20.sp,
                         fontWeight: FontWeight.w700,
                       ),

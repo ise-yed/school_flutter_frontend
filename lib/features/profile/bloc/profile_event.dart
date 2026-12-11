@@ -97,3 +97,4 @@ class MarkAllNotificationsAsReadEvent extends ProfileEvent {
   MarkAllNotificationsAsReadEvent();
 }
 
+class ResetProfileBlocEvent extends ProfileEvent {}

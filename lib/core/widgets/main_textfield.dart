@@ -45,20 +45,54 @@ class CoreTextField extends StatefulWidget {
 }
 
 class _CoreTextFieldState extends State<CoreTextField> {
+  final GlobalKey<FormFieldState<String>> _formFieldKey =
+      GlobalKey<FormFieldState<String>>();
   bool _obscure = false;
   TextEditingController? _internalController;
 
   TextEditingController get _effectiveController =>
       widget.controller ?? (_internalController ??= TextEditingController());
 
+  void _handleControllerChanged() {
+    final fieldState = _formFieldKey.currentState;
+    if (fieldState != null && fieldState.value != _effectiveController.text) {
+      fieldState.didChange(_effectiveController.text);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
     _obscure = widget.obscure;
+    _effectiveController.addListener(_handleControllerChanged);
+  }
+
+  @override
+  void didUpdateWidget(covariant CoreTextField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.obscure != widget.obscure) {
+      _obscure = widget.obscure;
+    }
+    if (oldWidget.controller != widget.controller) {
+      (oldWidget.controller ?? _internalController)?.removeListener(
+        _handleControllerChanged,
+      );
+      if (widget.controller != null && _internalController != null) {
+        _internalController!.dispose();
+        _internalController = null;
+      }
+      _effectiveController.addListener(_handleControllerChanged);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _handleControllerChanged();
+      });
+    }
   }
 
   @override
   void dispose() {
+    (widget.controller ?? _internalController)?.removeListener(
+      _handleControllerChanged,
+    );
     _internalController?.dispose();
     super.dispose();
   }
@@ -66,14 +100,11 @@ class _CoreTextFieldState extends State<CoreTextField> {
   @override
   Widget build(BuildContext context) {
     return FormField<String>(
+      key: _formFieldKey,
       validator: widget.validator,
       autovalidateMode: AutovalidateMode.disabled,
       initialValue: _effectiveController.text,
       builder: (state) {
-        void _listener() => state.didChange(_effectiveController.text);
-        _effectiveController.removeListener(_listener);
-        _effectiveController.addListener(_listener);
-
         final theme = Theme.of(context);
         final errorStyleFromTheme =
             theme.inputDecorationTheme.errorStyle ??
@@ -94,7 +125,7 @@ class _CoreTextFieldState extends State<CoreTextField> {
             textInputAction: widget.textInputAction,
             inputFormatters: widget.inputFormatters,
             maxLines: widget.maxLines,
-            style: TextStyle(fontWeight: FontWeight.w500),
+            style: const TextStyle(fontWeight: FontWeight.w500),
             decoration: InputDecoration(
               prefixIcon: widget.prefix != null
                   ? Padding(
@@ -114,7 +145,6 @@ class _CoreTextFieldState extends State<CoreTextField> {
               hintStyle: Theme.of(context).textTheme.bodyMedium,
               errorText: hasDisplayError ? '' : null,
               errorStyle: const TextStyle(height: 0, fontSize: 0),
-
               suffixIcon: widget.suffix != null
                   ? GestureDetector(
                       onTap: widget.obscure
@@ -129,7 +159,6 @@ class _CoreTextFieldState extends State<CoreTextField> {
                       ),
                     )
                   : null,
-
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(
                   widget.textFieldborderRadius!.r,
@@ -247,7 +276,7 @@ class _CoreTextFieldNormalState extends State<CoreTextFieldNormal> {
         textInputAction: widget.textInputAction,
         inputFormatters: widget.inputFormatters,
         maxLines: widget.maxLines,
-        style: TextStyle(fontWeight: FontWeight.w500),
+        style: const TextStyle(fontWeight: FontWeight.w500),
         decoration: InputDecoration(
           prefixIcon: widget.prefix != null
               ? Padding(

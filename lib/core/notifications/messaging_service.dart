@@ -11,7 +11,8 @@ import 'package:school_flutter_frontend/core/constants/app_setting.dart';
 import 'package:school_flutter_frontend/features/profile/service/profile_service.dart';
 import 'package:school_flutter_frontend/features/splash/screens/splash_screen.dart';
 
-import 'firebase_web_options.dart';
+import 'package:school_flutter_frontend/firebase_options.dart';
+
 import 'foreground_notifier.dart';
 
 const String kAllUsersTopic = 'all_user';
@@ -31,11 +32,9 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 
   try {
     if (Firebase.apps.isEmpty) {
-      if (kIsWeb) {
-        await Firebase.initializeApp(options: firebaseWebOptions);
-      } else {
-        await Firebase.initializeApp();
-      }
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
     }
   } catch (_) {}
 
@@ -87,11 +86,9 @@ class MessagingService {
 
     try {
       if (Firebase.apps.isEmpty) {
-        if (kIsWeb) {
-          await Firebase.initializeApp(options: firebaseWebOptions);
-        } else {
-          await Firebase.initializeApp();
-        }
+        await Firebase.initializeApp(
+          options: DefaultFirebaseOptions.currentPlatform,
+        );
       }
     } catch (_) {}
 

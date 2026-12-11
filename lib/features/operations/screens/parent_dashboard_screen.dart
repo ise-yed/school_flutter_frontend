@@ -1,18 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:school_flutter_frontend/core/constants/app_setting.dart';
 import 'package:school_flutter_frontend/core/themes/app_colors.dart';
-import 'package:school_flutter_frontend/core/utils/app_error.dart';
-import 'package:school_flutter_frontend/core/utils/navigator.dart';
 import 'package:school_flutter_frontend/core/widgets/global_error_section.dart';
 import 'package:school_flutter_frontend/core/widgets/global_loading_section.dart';
-import 'package:school_flutter_frontend/features/profile/screens/notification_screen.dart';
 import 'package:school_flutter_frontend/core/widgets/notification_bell_button.dart';
-
-import '../../students/models/student_models.dart';
-import '../../students/service/student_service.dart';
-import '../models/operations_models.dart';
-import '../service/operations_service.dart';
+import 'package:school_flutter_frontend/features/operations/bloc/operations_bloc.dart';
+import 'package:school_flutter_frontend/features/operations/models/operations_models.dart';
+import 'package:school_flutter_frontend/features/students/models/student_models.dart';
 
 class ParentDashboardScreen extends StatefulWidget {
   final int initialSection; // 0 = خلاصه، 1 = حضور و غیاب، 2 = پرونده انضباطی
@@ -24,12 +20,6 @@ class ParentDashboardScreen extends StatefulWidget {
 }
 
 class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
-  final StudentService _studentService = StudentService();
-  final OperationsService _opsService = OperationsService();
-
-  bool _isLoading = true;
-  String? _error;
-
   List<StudentModel> _children = [];
   int? _selectedChildId;
   List<AttendanceRecordModel> _attendances = [];
@@ -38,44 +28,22 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
   @override
   void initState() {
     super.initState();
-    _loadParentData();
+    final bloc = BlocProvider.of<OperationsBloc>(context);
+    final cached = bloc.cachedParentDashboard;
+    if (cached != null) {
+      _children = cached.children;
+      _selectedChildId = cached.selectedChildId;
+      _attendances = cached.attendances;
+      _disciplines = cached.disciplines;
+    } else if (widget.initialSection == 0) {
+      bloc.add(GetParentDashboardDataEvent());
+    }
   }
 
-  Future<void> _loadParentData({int? childId}) async {
-    setState(() {
-      _isLoading = true;
-      _error = null;
-    });
-    try {
-      final childrenRes = await _studentService.getStudents();
-      final children = childrenRes.results;
-      final activeChildId =
-          childId ??
-          _selectedChildId ??
-          (children.isNotEmpty ? children.first.id : null);
-
-      final attRes = await _opsService.getAttendanceRecords(
-        studentId: activeChildId,
-      );
-      final discRes = await _opsService.getDisciplinaryRecords(
-        studentId: activeChildId,
-      );
-
-      if (!mounted) return;
-      setState(() {
-        _children = children;
-        _selectedChildId = activeChildId;
-        _attendances = attRes.results;
-        _disciplines = discRes.results;
-        _isLoading = false;
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _error = getAppErrorMessage(e);
-        _isLoading = false;
-      });
-    }
+  void _loadParentData({int? childId, bool forceRefresh = true}) {
+    BlocProvider.of<OperationsBloc>(context).add(
+      GetParentDashboardDataEvent(childId: childId, forceRefresh: forceRefresh),
+    );
   }
 
   @override
@@ -83,28 +51,63 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
+      backgroundColor: theme.colorScheme.surface,
       body: SafeArea(
-        child: _isLoading
-            ? GlobalLoadingSection()
-            : _error != null
-            ? GlobalErrorSection(
-                message: _error!,
-                onRetry: () => _loadParentData(),
-              )
-            : RefreshIndicator(
-                onRefresh: () => _loadParentData(childId: _selectedChildId),
-                child: ListView(
-                  padding: EdgeInsets.all(20.r),
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Column(
+        child: BlocConsumer<OperationsBloc, OperationsState>(
+          listenWhen: (previous, current) =>
+              current is ParentDashboardSuccessState ||
+              current is OperationsInitial,
+          listener: (context, state) {
+            if (state is ParentDashboardSuccessState) {
+              setState(() {
+                _children = state.children;
+                _selectedChildId = state.selectedChildId;
+                _attendances = state.attendances;
+                _disciplines = state.disciplines;
+              });
+            } else if (state is OperationsInitial) {
+              setState(() {
+                _children = [];
+                _selectedChildId = null;
+                _attendances = [];
+                _disciplines = [];
+              });
+            }
+          },
+          buildWhen: (previous, current) =>
+              current is ParentDashboardLoadingState ||
+              current is ParentDashboardSuccessState ||
+              current is ParentDashboardFailedState ||
+              current is OperationsInitial,
+          builder: (context, state) {
+            if (state is ParentDashboardLoadingState && _children.isEmpty) {
+              return GlobalLoadingSection();
+            }
+
+            if (state is ParentDashboardFailedState && _children.isEmpty) {
+              return GlobalErrorSection(
+                message: state.message,
+                onRetry: () => _loadParentData(childId: _selectedChildId),
+              );
+            }
+
+            return RefreshIndicator(
+              onRefresh: () async {
+                _loadParentData(childId: _selectedChildId);
+              },
+              child: ListView(
+                padding: EdgeInsets.all(20.r),
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               'پنل اولیا • ${currentUserModel.displayName}',
-                              style: theme.textTheme.bodyLarge,
+                              style: theme.textTheme.headlineMedium,
                             ),
                             SizedBox(height: 2.h),
                             Text(
@@ -113,72 +116,60 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
                             ),
                           ],
                         ),
-                        IconButton(
-                          onPressed: () {
-                            goScreen(
-                              context: context,
-                              screen: const NotificationBellButton(),
-                            );
-                          },
-                          icon: const Icon(
-                            Icons.notifications_none_rounded,
-                            color: AppColors.primary500,
+                      ),
+                      const NotificationBellButton(),
+                    ],
+                  ),
+                  SizedBox(height: 16.h),
+                  if (_children.isNotEmpty)
+                    Wrap(
+                      spacing: 8.w,
+                      runSpacing: 8.h,
+                      children: _children.map((child) {
+                        final selected = child.id == _selectedChildId;
+                        return ChoiceChip(
+                          label: Text(
+                            '${child.displayName} (${child.currentClassroomName ?? "بدون کلاس"})',
                           ),
-                        ),
-                      ],
+                          selected: selected,
+                          selectedColor: AppColors.primary500,
+                          labelStyle: TextStyle(
+                            color: selected
+                                ? Colors.white
+                                : theme.colorScheme.onSurface,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          onSelected: (_) => _loadParentData(childId: child.id),
+                        );
+                      }).toList(),
                     ),
+                  SizedBox(height: 16.h),
+                  if (widget.initialSection == 0) _buildOverviewSection(),
+                  if (widget.initialSection == 0 ||
+                      widget.initialSection == 1) ...[
                     SizedBox(height: 16.h),
-
-                    // انتخاب فرزند (در صورتی که ولی بیش از یک فرزند در مدرسه داشته باشد)
-                    if (_children.isNotEmpty)
-                      Wrap(
-                        spacing: 8.w,
-                        runSpacing: 8.h,
-                        children: _children.map((child) {
-                          final selected = child.id == _selectedChildId;
-                          return ChoiceChip(
-                            label: Text(
-                              '${child.displayName} (${child.currentClassroomName ?? "بدون کلاس"})',
-                            ),
-                            selected: selected,
-                            selectedColor: AppColors.primary500,
-                            labelStyle: TextStyle(
-                              color: selected
-                                  ? Colors.white
-                                  : theme.colorScheme.onSurface,
-                              fontWeight: FontWeight.w600,
-                            ),
-                            onSelected: (_) =>
-                                _loadParentData(childId: child.id),
-                          );
-                        }).toList(),
-                      ),
-                    SizedBox(height: 16.h),
-
-                    if (widget.initialSection == 0) _buildOverviewSection(),
-                    if (widget.initialSection == 0 ||
-                        widget.initialSection == 1) ...[
-                      SizedBox(height: 16.h),
-                      Text(
-                        'سوابق حضور و غیاب فرزند',
-                        style: theme.textTheme.headlineMedium,
-                      ),
-                      SizedBox(height: 8.h),
-                      _buildAttendanceList(),
-                    ],
-                    if (widget.initialSection == 0 ||
-                        widget.initialSection == 2) ...[
-                      SizedBox(height: 20.h),
-                      Text(
-                        'پرونده انضباطی و تشویقی فرزند',
-                        style: theme.textTheme.headlineMedium,
-                      ),
-                      SizedBox(height: 8.h),
-                      _buildDisciplineList(),
-                    ],
+                    Text(
+                      'سوابق حضور و غیاب فرزند',
+                      style: theme.textTheme.headlineMedium,
+                    ),
+                    SizedBox(height: 8.h),
+                    _buildAttendanceList(),
                   ],
-                ),
+                  if (widget.initialSection == 0 ||
+                      widget.initialSection == 2) ...[
+                    SizedBox(height: 20.h),
+                    Text(
+                      'پرونده انضباطی و تشویقی فرزند',
+                      style: theme.textTheme.headlineMedium,
+                    ),
+                    SizedBox(height: 8.h),
+                    _buildDisciplineList(),
+                  ],
+                ],
               ),
+            );
+          },
+        ),
       ),
     );
   }
@@ -244,7 +235,7 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
         children: [
           Text(
             count.toString(),
-            style: theme.textTheme.bodyLarge?.copyWith(color: color),
+            style: theme.textTheme.headlineMedium?.copyWith(color: color),
           ),
           SizedBox(height: 4.h),
           Text(label, style: theme.textTheme.bodySmall),

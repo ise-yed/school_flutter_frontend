@@ -180,6 +180,7 @@ class DisciplinaryRecordModel {
   final String categoryDisplay;
   final String description;
   final int scoreImpact;
+  final int? createdBy;
   final String? createdByName;
   final String? updatedByName;
 
@@ -196,6 +197,7 @@ class DisciplinaryRecordModel {
     required this.categoryDisplay,
     required this.description,
     required this.scoreImpact,
+    this.createdBy,
     this.createdByName,
     this.updatedByName,
   });
@@ -218,6 +220,7 @@ class DisciplinaryRecordModel {
           cat,
       description: (json['description'] ?? '').toString(),
       scoreImpact: (json['score_impact'] as num?)?.toInt() ?? 0,
+      createdBy: (json['created_by'] as num?)?.toInt(),
       createdByName: json['created_by_name']?.toString(),
       updatedByName: json['updated_by_name']?.toString(),
     );

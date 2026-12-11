@@ -20,7 +20,7 @@ class OtpPinPut extends StatelessWidget {
   final defaultPinTheme = PinTheme(
     width: 76.5.w,
     height: 58.h,
-    textStyle: Theme.of(navigatorKey.currentContext!).textTheme.bodyLarge,
+    textStyle: Theme.of(navigatorKey.currentContext!).textTheme.headlineMedium,
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(12.r),
       border: Border.all(

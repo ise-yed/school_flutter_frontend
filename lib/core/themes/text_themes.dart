@@ -3,12 +3,12 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:school_flutter_frontend/core/themes/app_colors.dart';
 
 class DarkAppTextStyles {
-  // headline-md (20px, weight 700)
+  // headline-md (screen titles / headers)
   static TextStyle bodyLarge = TextStyle(
-    fontSize: 20.sp,
+    fontSize: 16.sp,
     color: AppColors.text700Dark,
     fontWeight: FontWeight.w700,
-    height: 1.5,
+    height: 1.4,
   );
 
   // body-sm (12px, weight 400)
@@ -35,12 +35,12 @@ class DarkAppTextStyles {
     height: 1.5,
   );
 
-  // headline-sm (18px, weight 600)
+  // headline-sm (app bar / dialog headers)
   static TextStyle headlineMedium = TextStyle(
-    fontSize: 18.sp,
+    fontSize: 15.5.sp,
     color: AppColors.text700Dark,
     fontWeight: FontWeight.w600,
-    height: 1.55,
+    height: 1.45,
   );
 
   // label-lg (14px, weight 600)
@@ -61,12 +61,12 @@ class DarkAppTextStyles {
 }
 
 class LightAppTextStyles {
-  // headline-sm (18px, weight 600)
+  // headline-sm (app bar / dialog headers)
   static TextStyle headlineMedium = TextStyle(
-    fontSize: 18.sp,
+    fontSize: 15.5.sp,
     color: AppColors.text700Light,
     fontWeight: FontWeight.w600,
-    height: 1.55,
+    height: 1.45,
   );
 
   // body-md (14px, weight 400)
@@ -85,12 +85,12 @@ class LightAppTextStyles {
     height: 1.5,
   );
 
-  // headline-md (20px, weight 700)
+  // headline-md (screen titles / headers)
   static TextStyle bodyLarge = TextStyle(
-    fontSize: 20.sp,
+    fontSize: 16.sp,
     color: AppColors.text700Light,
     fontWeight: FontWeight.w700,
-    height: 1.5,
+    height: 1.4,
   );
 
   // body-sm (12px, weight 400)

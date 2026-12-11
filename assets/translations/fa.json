@@ -352,6 +352,7 @@
   "special_handover_condition": "شرایط خاص واگذاری",
   "call_or_address_info": "اطلاعات تماس و آدرس",
   "name_lastname": "نام و نام خانوادگی",
+  "lastname": "نام خانوادگی",
   "chat_inside_the_app": "امکان چت داخل اپلیکیشن",
   "delete_error": "حذف چت با خطا مواجه شد",
   "show_call_info": "نمایش اطلاعات تماس",

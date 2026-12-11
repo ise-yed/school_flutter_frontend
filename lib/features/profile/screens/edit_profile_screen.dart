@@ -36,7 +36,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     super.initState();
     if (widget.isEdit && widget.initial != null) {
       final u = widget.initial!;
-      _firstNameController.text = u.firstName ?? '';
+      _firstNameController.text =
+          (u.firstName != null && u.firstName!.isNotEmpty)
+              ? u.firstName!
+              : (u.name ?? '');
       _lastNameController.text = u.lastName ?? '';
       _phoneNumberController.text = u.phoneNumber ?? '';
     }
@@ -55,8 +58,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     curr is EditProfileSuccess || curr is EditProfileError,
                 listener: (context, state) async {
                   if (state is EditProfileSuccess) {
-                    currentUserModel = state.user;
+                    await updateStoredUser(state.user);
                     prefs.setBool(AppConstants.isAppStarted, true);
+                    if (!context.mounted) return;
                     if (widget.isEdit) {
                       Navigator.pop(context);
                       showCustomSnackBar(
@@ -68,6 +72,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     }
                   }
                   if (state is EditProfileError) {
+                    if (!context.mounted) return;
                     showCustomSnackBar(
                       context: context,
                       title: 'error_title'.tr(),
@@ -104,7 +109,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             widget.isEdit
                                 ? 'edit_profile_info'.tr()
                                 : "complete_account_info".tr(),
-                            style: Theme.of(context).textTheme.bodyLarge,
+                            style: Theme.of(context).textTheme.headlineMedium,
                           ),
                         ),
                         SizedBox(height: 26.h),
@@ -119,14 +124,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            "first_name".tr(),
+                            "name".tr(),
                             style: Theme.of(context).textTheme.titleMedium!
                                 .copyWith(fontWeight: FontWeight.w500),
                           ),
                           SizedBox(height: 9.h),
                           CoreTextField(
                             controller: _firstNameController,
-                            hint: "first_name".tr(),
+                            hint: "name".tr(),
                             keyboardType: TextInputType.name,
                             textInputAction: TextInputAction.next,
                             validator: (String? e) =>
@@ -136,14 +141,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           ),
                           SizedBox(height: 17.h),
                           Text(
-                            "last_name".tr(),
+                            "lastname".tr(),
                             style: Theme.of(context).textTheme.titleMedium!
                                 .copyWith(fontWeight: FontWeight.w500),
                           ),
                           SizedBox(height: 9.h),
                           CoreTextField(
                             controller: _lastNameController,
-                            hint: "last_name".tr(),
+                            hint: "lastname".tr(),
                             keyboardType: TextInputType.name,
                             textInputAction: TextInputAction.next,
                             validator: (String? e) =>

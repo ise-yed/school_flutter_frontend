@@ -4,7 +4,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:school_flutter_frontend/features/home/home.dart';
 import 'package:school_flutter_frontend/features/root/root_screen.dart';
 import 'package:school_flutter_frontend/features/splash/screens/splash_screen.dart';
 

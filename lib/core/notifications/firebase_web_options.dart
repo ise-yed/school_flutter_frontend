@@ -1,10 +1,13 @@
 import 'package:firebase_core/firebase_core.dart';
 
+// TODO: Add a Web app in Firebase Console → Project Settings → Add app (Web)
+// then replace apiKey and appId with the real Web app values.
+// Project: schoolproject-36ec3
 const FirebaseOptions firebaseWebOptions = FirebaseOptions(
-  apiKey: 'AIzaSyDpzxAYisK30O24DIPDekLg2XN95q-icx8',
-  appId: '1:1087456931772:web:2c1ea726d36cb285a945b9', // Using Android app id as a placeholder, although Web requires a dedicated Web app ID for correct web functionality. For Android testing this file won't be used anyway.
-  messagingSenderId: '1087456931772',
-  projectId: 'reservation-chat-univercity',
-  authDomain: 'reservation-chat-univercity.firebaseapp.com',
-  storageBucket: 'reservation-chat-univercity.firebasestorage.app',
+  apiKey: 'REPLACE_WITH_WEB_API_KEY',
+  appId: 'REPLACE_WITH_WEB_APP_ID',
+  messagingSenderId: '855268589305',
+  projectId: 'schoolproject-36ec3',
+  authDomain: 'schoolproject-36ec3.firebaseapp.com',
+  storageBucket: 'schoolproject-36ec3.firebasestorage.app',
 );

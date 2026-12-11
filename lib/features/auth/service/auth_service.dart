@@ -32,7 +32,7 @@ class AuthServices {
 
       final data = response.data;
       if (data is Map<String, dynamic>) {
-        final accessToken = data['access']?.toString();
+        final accessToken = (data['access'] ?? data['token'])?.toString();
         final userJson = data['user'];
 
         if (accessToken != null &&
@@ -125,7 +125,7 @@ class AuthServices {
           );
         }
 
-        final accessToken = data['access']?.toString();
+        final accessToken = (data['access'] ?? data['token'])?.toString();
         final userJson = data['user'];
         if (accessToken != null &&
             accessToken.isNotEmpty &&
