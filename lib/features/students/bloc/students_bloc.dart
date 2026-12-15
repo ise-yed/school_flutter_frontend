@@ -31,6 +31,9 @@ class StudentsBloc extends Bloc<StudentsEvent, StudentsState> {
     on<ImportParentsExcelEvent>(_onImportParentsExcel);
     on<GetImportLogsEvent>(_onGetImportLogs);
     on<ResetStudentsBlocEvent>(_onReset);
+    // داخل constructor:
+    on<ExportStudentActivityExcelEvent>(_onExportStudentActivityExcel);
+    on<ExportClassActivityExcelEvent>(_onExportClassActivityExcel);
   }
 
   Future<List<ClassroomModel>> _fetchAllActiveClassrooms() async {
@@ -339,6 +342,52 @@ class StudentsBloc extends Bloc<StudentsEvent, StudentsState> {
 
   void _onReset(ResetStudentsBlocEvent event, Emitter<StudentsState> emit) {
     emit(StudentsInitial());
+  }
+
+  Future<void> _onExportStudentActivityExcel(
+    ExportStudentActivityExcelEvent event,
+    Emitter<StudentsState> emit,
+  ) async {
+    emit(ExportExcelReportLoadingState());
+    try {
+      final path = await studentService.exportStudentActivityExcel(
+        studentId: event.studentId,
+        nationalCode: event.nationalCode,
+        dateFrom: event.dateFrom,
+        dateTo: event.dateTo,
+      );
+      emit(
+        ExportExcelReportSuccessState(
+          filePath: path,
+          message: 'فایل اکسل کارنامه فعالیت دانش‌آموز آماده و باز شد.',
+        ),
+      );
+    } catch (e) {
+      emit(ExportExcelReportFailedState(message: _errMsg(e)));
+    }
+  }
+
+  Future<void> _onExportClassActivityExcel(
+    ExportClassActivityExcelEvent event,
+    Emitter<StudentsState> emit,
+  ) async {
+    emit(ExportExcelReportLoadingState());
+    try {
+      final path = await studentService.exportClassActivityExcel(
+        classroomId: event.classroomId,
+        dateFrom: event.dateFrom,
+        dateTo: event.dateTo,
+        includePresent: event.includePresent,
+      );
+      emit(
+        ExportExcelReportSuccessState(
+          filePath: path,
+          message: 'فایل اکسل گزارش جامع فعالیت‌ها آماده و باز شد.',
+        ),
+      );
+    } catch (e) {
+      emit(ExportExcelReportFailedState(message: _errMsg(e)));
+    }
   }
 
   String _errMsg(Object e) => getAppErrorMessage(e);

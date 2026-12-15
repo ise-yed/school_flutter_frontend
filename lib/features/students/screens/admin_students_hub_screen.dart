@@ -8,6 +8,7 @@ import 'package:school_flutter_frontend/core/utils/snakbar.dart';
 import 'package:school_flutter_frontend/core/widgets/global_error_section.dart';
 import 'package:school_flutter_frontend/core/widgets/global_loading_section.dart';
 import 'package:school_flutter_frontend/core/widgets/notification_bell_button.dart';
+import 'package:school_flutter_frontend/features/operations/widgets/excel_export_bottom_sheet.dart';
 import 'package:school_flutter_frontend/features/schools/models/school_models.dart';
 import 'package:school_flutter_frontend/features/students/bloc/students_bloc.dart';
 import 'package:toastification/toastification.dart';
@@ -296,6 +297,19 @@ class _AdminStudentsHubScreenState extends State<AdminStudentsHubScreen> {
                               onPressed: _refreshAll,
                               icon: const Icon(Icons.refresh_rounded),
                             ),
+                            IconButton(
+                              tooltip: 'خروجی اکسل جامع کلاس',
+                              onPressed: () => ExcelExportBottomSheet.show(
+                                context,
+                                classrooms: _classrooms,
+                                initialMode: ExcelExportMode.fullActivity,
+                                initialClassroomId: _selectedClassroomFilter,
+                              ),
+                              icon: const Icon(
+                                Icons.file_download_outlined,
+                                color: AppColors.primary500,
+                              ),
+                            ),
                           ],
                         ),
                       ],
@@ -334,6 +348,14 @@ class _AdminStudentsHubScreenState extends State<AdminStudentsHubScreen> {
                         : TabBarView(
                             children: [
                               StudentsTab(
+                                onExportStudentActivity: (st) =>
+                                    ExcelExportBottomSheet.show(
+                                      context,
+                                      classrooms: _classrooms,
+                                      initialMode: ExcelExportMode.fullActivity,
+                                      fixedStudent: st,
+                                    ),
+
                                 isAdmin: _isAdmin,
                                 classrooms: _classrooms,
                                 pagingController: _studentsPagingController,

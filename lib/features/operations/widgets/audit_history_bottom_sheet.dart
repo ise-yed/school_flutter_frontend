@@ -10,12 +10,13 @@ class AuditHistoryBottomSheet extends StatelessWidget {
   final String title;
   final int recordId;
   final bool isAttendance;
-
+  final bool isAssessment;
   const AuditHistoryBottomSheet({
     super.key,
     required this.title,
     required this.recordId,
     required this.isAttendance,
+    this.isAssessment = false,
   });
 
   static Future<void> show(
@@ -23,11 +24,13 @@ class AuditHistoryBottomSheet extends StatelessWidget {
     required String title,
     required int recordId,
     required bool isAttendance,
+    bool isAssessment = false,
   }) {
     BlocProvider.of<OperationsBloc>(context).add(
       GetRecordAuditHistoryEvent(
         recordId: recordId,
         isAttendance: isAttendance,
+        isAssessment: isAssessment,
       ),
     );
 
@@ -42,6 +45,7 @@ class AuditHistoryBottomSheet extends StatelessWidget {
         title: title,
         recordId: recordId,
         isAttendance: isAttendance,
+        isAssessment: isAssessment,
       ),
     );
   }

@@ -93,17 +93,6 @@ class SaveDisciplinaryRecordEvent extends OperationsEvent {
   });
 }
 
-// ! تاریخچه تغییرات رکورد (AuditLog)
-class GetRecordAuditHistoryEvent extends OperationsEvent {
-  final int recordId;
-  final bool isAttendance;
-
-  GetRecordAuditHistoryEvent({
-    required this.recordId,
-    required this.isAttendance,
-  });
-}
-
 // ! اعلان‌ها و گزارش تحویل
 class GetAnnouncementsAndDeliveriesEvent extends OperationsEvent {
   final int page;
@@ -138,3 +127,120 @@ class GetParentDashboardDataEvent extends OperationsEvent {
 }
 
 class ResetOperationsBlocEvent extends OperationsEvent {}
+
+class ExportDisciplineExcelEvent extends OperationsEvent {
+  final int? classroomId;
+  final int? studentId;
+  final String? category;
+  final String? dateFrom;
+  final String? dateTo;
+
+  ExportDisciplineExcelEvent({
+    this.classroomId,
+    this.studentId,
+    this.category,
+    this.dateFrom,
+    this.dateTo,
+  });
+}
+
+class GetRecordAuditHistoryEvent extends OperationsEvent {
+  final int recordId;
+  final bool isAttendance;
+  final bool isAssessment;
+
+  GetRecordAuditHistoryEvent({
+    required this.recordId,
+    required this.isAttendance,
+    this.isAssessment = false,
+  });
+}
+
+// ! ارزشیابی و نمرات
+class GetAssessmentsListEvent extends OperationsEvent {
+  final int page;
+  final int? classroomId;
+  final String? assessmentType;
+  final bool? isPublishedToParents;
+
+  GetAssessmentsListEvent({
+    required this.page,
+    this.classroomId,
+    this.assessmentType,
+    this.isPublishedToParents,
+  });
+}
+
+class SaveAssessmentEvent extends OperationsEvent {
+  final int? existingId;
+  final int classroomId;
+  final String subjectName;
+  final String title;
+  final String assessmentType;
+  final String date;
+  final String gradingType;
+  final double maxScore;
+  final String description;
+  final bool isPublishedToParents;
+
+  SaveAssessmentEvent({
+    this.existingId,
+    required this.classroomId,
+    required this.subjectName,
+    required this.title,
+    required this.assessmentType,
+    required this.date,
+    required this.gradingType,
+    this.maxScore = 20.0,
+    this.description = '',
+    this.isPublishedToParents = false,
+  });
+}
+
+class DeleteAssessmentEvent extends OperationsEvent {
+  final int assessmentId;
+
+  DeleteAssessmentEvent({required this.assessmentId});
+}
+
+class GetAssessmentSheetEvent extends OperationsEvent {
+  final int assessmentId;
+
+  GetAssessmentSheetEvent({required this.assessmentId});
+}
+
+class BulkSubmitAssessmentScoresEvent extends OperationsEvent {
+  final int assessmentId;
+  final List<Map<String, dynamic>> scores;
+  final bool? isPublishedToParents;
+  final bool notifyParents;
+  final List<String>? channels;
+
+  BulkSubmitAssessmentScoresEvent({
+    required this.assessmentId,
+    required this.scores,
+    this.isPublishedToParents,
+    this.notifyParents = false,
+    this.channels,
+  });
+}
+
+class PublishAssessmentEvent extends OperationsEvent {
+  final int assessmentId;
+  final bool isPublishedToParents;
+  final bool notifyParents;
+  final List<String>? channels;
+
+  PublishAssessmentEvent({
+    required this.assessmentId,
+    required this.isPublishedToParents,
+    this.notifyParents = false,
+    this.channels,
+  });
+}
+
+class ExportAssessmentExcelEvent extends OperationsEvent {
+  final int assessmentId;
+
+  ExportAssessmentExcelEvent({required this.assessmentId});
+}

@@ -179,12 +179,14 @@ class ParentDashboardSuccessState extends OperationsState {
   final int? selectedChildId;
   final List<AttendanceRecordModel> attendances;
   final List<DisciplinaryRecordModel> disciplines;
+  final List<AssessmentScoreModel> assessmentScores;
 
   ParentDashboardSuccessState({
     required this.children,
     required this.selectedChildId,
     required this.attendances,
     required this.disciplines,
+    required this.assessmentScores,
   });
 }
 
@@ -192,4 +194,142 @@ class ParentDashboardFailedState extends OperationsState {
   final String message;
 
   ParentDashboardFailedState({required this.message});
+}
+
+// ! خروجی اکسل انضباطی
+class ExportDisciplineExcelLoadingState extends OperationsState {}
+
+class ExportDisciplineExcelSuccessState extends OperationsState {
+  final String filePath;
+
+  ExportDisciplineExcelSuccessState({required this.filePath});
+}
+
+class ExportDisciplineExcelFailedState extends OperationsState {
+  final String message;
+
+  ExportDisciplineExcelFailedState({required this.message});
+}
+
+// ! ارزشیابی و نمرات
+class AssessmentsListLoadingState extends OperationsState {}
+
+class AssessmentsListSuccessState extends OperationsState {
+  final PaginatedResponse<AssessmentModel> response;
+  final int page;
+  final int? classroomId;
+
+  AssessmentsListSuccessState({
+    required this.response,
+    required this.page,
+    this.classroomId,
+  });
+
+  int? get nextPage => response.next != null ? page + 1 : null;
+  bool get hasPrevPage => response.previous != null || page > 1;
+}
+
+class AssessmentsListFailedState extends OperationsState {
+  final String message;
+
+  AssessmentsListFailedState({required this.message});
+}
+
+class SaveAssessmentLoadingState extends OperationsState {}
+
+class SaveAssessmentSuccessState extends OperationsState {
+  final AssessmentModel assessment;
+  final bool isEdit;
+
+  SaveAssessmentSuccessState({required this.assessment, required this.isEdit});
+}
+
+class SaveAssessmentFailedState extends OperationsState {
+  final String message;
+
+  SaveAssessmentFailedState({required this.message});
+}
+
+class DeleteAssessmentLoadingState extends OperationsState {}
+
+class DeleteAssessmentSuccessState extends OperationsState {
+  final int assessmentId;
+
+  DeleteAssessmentSuccessState({required this.assessmentId});
+}
+
+class DeleteAssessmentFailedState extends OperationsState {
+  final String message;
+
+  DeleteAssessmentFailedState({required this.message});
+}
+
+class AssessmentSheetLoadingState extends OperationsState {}
+
+class AssessmentSheetSuccessState extends OperationsState {
+  final AssessmentSheetModel sheet;
+
+  AssessmentSheetSuccessState({required this.sheet});
+}
+
+class AssessmentSheetFailedState extends OperationsState {
+  final String message;
+
+  AssessmentSheetFailedState({required this.message});
+}
+
+class BulkSubmitAssessmentScoresLoadingState extends OperationsState {}
+
+class BulkSubmitAssessmentScoresSuccessState extends OperationsState {
+  final int createdCount;
+  final int updatedCount;
+  final int deletedCount;
+  final bool isPublishedToParents;
+  final int notifiedParentsCount;
+
+  BulkSubmitAssessmentScoresSuccessState({
+    required this.createdCount,
+    required this.updatedCount,
+    required this.deletedCount,
+    required this.isPublishedToParents,
+    required this.notifiedParentsCount,
+  });
+}
+
+class BulkSubmitAssessmentScoresFailedState extends OperationsState {
+  final String message;
+
+  BulkSubmitAssessmentScoresFailedState({required this.message});
+}
+
+class PublishAssessmentLoadingState extends OperationsState {}
+
+class PublishAssessmentSuccessState extends OperationsState {
+  final AssessmentModel assessment;
+  final int notifiedParentsCount;
+
+  PublishAssessmentSuccessState({
+    required this.assessment,
+    required this.notifiedParentsCount,
+  });
+}
+
+class PublishAssessmentFailedState extends OperationsState {
+  final String message;
+
+  PublishAssessmentFailedState({required this.message});
+}
+
+class ExportAssessmentExcelLoadingState extends OperationsState {}
+
+class ExportAssessmentExcelSuccessState extends OperationsState {
+  final String filePath;
+
+  ExportAssessmentExcelSuccessState({required this.filePath});
+}
+
+class ExportAssessmentExcelFailedState extends OperationsState {
+  final String message;
+
+  ExportAssessmentExcelFailedState({required this.message});
 }

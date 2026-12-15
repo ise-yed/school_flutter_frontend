@@ -37,6 +37,11 @@ class NotificationsItemWidget extends StatelessWidget {
         iconPath = 'assets/icons/warning.svg';
         break;
 
+      case 'assessment_result':
+        bgColor = AppColors.secondary;
+        iconPath = 'assets/icons/check-circle.svg';
+        break;
+
       default:
         bgColor = Theme.of(context).colorScheme.primary;
         iconPath = 'assets/icons/notification.svg';

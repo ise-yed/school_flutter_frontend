@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:school_flutter_frontend/core/themes/app_colors.dart';
+
 import '../models/student_models.dart';
 
 class StudentCard extends StatelessWidget {
@@ -8,13 +9,14 @@ class StudentCard extends StatelessWidget {
   final bool isAdmin;
   final VoidCallback? onAssignParent;
   final VoidCallback? onEdit;
-
+  final VoidCallback? onExportActivityReport;
   const StudentCard({
     super.key,
     required this.student,
     this.isAdmin = false,
     this.onAssignParent,
     this.onEdit,
+    this.onExportActivityReport,
   });
 
   @override
@@ -26,16 +28,12 @@ class StudentCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceBright,
         borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(
-          color: theme.colorScheme.surfaceDim,
-        ),
+        border: Border.all(color: theme.colorScheme.surfaceDim),
       ),
       child: Row(
         children: [
           CircleAvatar(
-            backgroundColor: AppColors.primary500.withValues(
-              alpha: 0.12,
-            ),
+            backgroundColor: AppColors.primary500.withValues(alpha: 0.12),
             child: Text(
               student.firstName.isNotEmpty
                   ? student.firstName.characters.first
@@ -78,6 +76,15 @@ class StudentCard extends StatelessWidget {
               icon: const Icon(Icons.edit_outlined),
             ),
           ],
+          if (onExportActivityReport != null)
+            IconButton(
+              tooltip: 'خروجی اکسل کارنامه فعالیت دانش‌آموز',
+              onPressed: onExportActivityReport,
+              icon: const Icon(
+                Icons.file_download_outlined,
+                color: AppColors.primary500,
+              ),
+            ),
         ],
       ),
     );

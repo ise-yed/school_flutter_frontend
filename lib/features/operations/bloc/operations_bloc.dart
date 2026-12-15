@@ -1,11 +1,12 @@
 import 'package:bloc/bloc.dart';
 import 'package:meta/meta.dart';
 import 'package:school_flutter_frontend/core/utils/app_error.dart';
+import 'package:school_flutter_frontend/features/operations/models/assessment_models.dart';
 import 'package:school_flutter_frontend/features/operations/models/operations_models.dart';
 import 'package:school_flutter_frontend/features/operations/service/operations_service.dart';
 import 'package:school_flutter_frontend/features/schools/models/school_models.dart';
 import 'package:school_flutter_frontend/features/students/models/student_models.dart';
-
+import 'package:school_flutter_frontend/features/operations/models/assessment_models.dart';
 part 'operations_event.dart';
 part 'operations_state.dart';
 
@@ -31,6 +32,15 @@ class OperationsBloc extends Bloc<OperationsEvent, OperationsState> {
     on<CreateAnnouncementEvent>(_onCreateAnnouncement);
     on<GetParentDashboardDataEvent>(_onGetParentDashboardData);
     on<ResetOperationsBlocEvent>(_onReset);
+    // داخل constructor:
+    on<ExportDisciplineExcelEvent>(_onExportDisciplineExcel);
+    on<GetAssessmentsListEvent>(_onGetAssessmentsList);
+    on<SaveAssessmentEvent>(_onSaveAssessment);
+    on<DeleteAssessmentEvent>(_onDeleteAssessment);
+    on<GetAssessmentSheetEvent>(_onGetAssessmentSheet);
+    on<BulkSubmitAssessmentScoresEvent>(_onBulkSubmitAssessmentScores);
+    on<PublishAssessmentEvent>(_onPublishAssessment);
+    on<ExportAssessmentExcelEvent>(_onExportAssessmentExcel);
   }
 
   /// واکشی کامل تمام صفحات یک منبع برای Dropdownها (حذف سقف ۲۵ تایی DRF)
@@ -219,7 +229,9 @@ class OperationsBloc extends Bloc<OperationsEvent, OperationsState> {
   ) async {
     emit(RecordAuditHistoryLoadingState());
     try {
-      final logs = event.isAttendance
+      final logs = event.isAssessment
+          ? await operationsService.getAssessmentHistory(event.recordId)
+          : event.isAttendance
           ? await operationsService.getAttendanceRecordHistory(event.recordId)
           : await operationsService.getDisciplineRecordHistory(event.recordId);
       emit(RecordAuditHistorySuccessState(logs: logs));
@@ -296,16 +308,20 @@ class OperationsBloc extends Bloc<OperationsEvent, OperationsState> {
 
       List<AttendanceRecordModel> attendances = [];
       List<DisciplinaryRecordModel> disciplines = [];
+      List<AssessmentScoreModel> assessmentScores = [];
 
       if (activeChildId != null) {
         final results = await Future.wait([
           operationsService.getAttendanceRecords(studentId: activeChildId),
           operationsService.getDisciplinaryRecords(studentId: activeChildId),
+          operationsService.getAssessmentScores(studentId: activeChildId),
         ]);
         attendances =
             (results[0] as PaginatedResponse<AttendanceRecordModel>).results;
         disciplines =
             (results[1] as PaginatedResponse<DisciplinaryRecordModel>).results;
+        assessmentScores =
+            (results[2] as PaginatedResponse<AssessmentScoreModel>).results;
       }
 
       final successState = ParentDashboardSuccessState(
@@ -313,6 +329,7 @@ class OperationsBloc extends Bloc<OperationsEvent, OperationsState> {
         selectedChildId: activeChildId,
         attendances: attendances,
         disciplines: disciplines,
+        assessmentScores: assessmentScores,
       );
       _cachedParentDashboard = successState;
       emit(successState);
@@ -323,10 +340,188 @@ class OperationsBloc extends Bloc<OperationsEvent, OperationsState> {
     }
   }
 
+  /// -------------------- ۸. ارزشیابی و نمرات (Assessments) --------------------
+  Future<void> _onGetAssessmentsList(
+    GetAssessmentsListEvent event,
+    Emitter<OperationsState> emit,
+  ) async {
+    if (event.page == 1) {
+      emit(AssessmentsListLoadingState());
+    }
+    try {
+      final data = await operationsService.getAssessments(
+        page: event.page,
+        classroomId: event.classroomId,
+        assessmentType: event.assessmentType,
+        isPublishedToParents: event.isPublishedToParents,
+      );
+      emit(
+        AssessmentsListSuccessState(
+          response: data,
+          page: event.page,
+          classroomId: event.classroomId,
+        ),
+      );
+    } catch (e) {
+      emit(AssessmentsListFailedState(message: _errMsg(e)));
+    }
+  }
+
+  Future<void> _onSaveAssessment(
+    SaveAssessmentEvent event,
+    Emitter<OperationsState> emit,
+  ) async {
+    emit(SaveAssessmentLoadingState());
+    try {
+      final isEdit = event.existingId != null;
+      final saved = isEdit
+          ? await operationsService.updateAssessment(
+              id: event.existingId!,
+              classroomId: event.classroomId,
+              subjectName: event.subjectName,
+              title: event.title,
+              assessmentType: event.assessmentType,
+              date: event.date,
+              gradingType: event.gradingType,
+              maxScore: event.maxScore,
+              description: event.description,
+              isPublishedToParents: event.isPublishedToParents,
+            )
+          : await operationsService.createAssessment(
+              classroomId: event.classroomId,
+              subjectName: event.subjectName,
+              title: event.title,
+              assessmentType: event.assessmentType,
+              date: event.date,
+              gradingType: event.gradingType,
+              maxScore: event.maxScore,
+              description: event.description,
+              isPublishedToParents: event.isPublishedToParents,
+            );
+      emit(SaveAssessmentSuccessState(assessment: saved, isEdit: isEdit));
+    } catch (e) {
+      emit(SaveAssessmentFailedState(message: _errMsg(e)));
+    }
+  }
+
+  Future<void> _onDeleteAssessment(
+    DeleteAssessmentEvent event,
+    Emitter<OperationsState> emit,
+  ) async {
+    emit(DeleteAssessmentLoadingState());
+    try {
+      await operationsService.deleteAssessment(event.assessmentId);
+      emit(DeleteAssessmentSuccessState(assessmentId: event.assessmentId));
+    } catch (e) {
+      emit(DeleteAssessmentFailedState(message: _errMsg(e)));
+    }
+  }
+
+  Future<void> _onGetAssessmentSheet(
+    GetAssessmentSheetEvent event,
+    Emitter<OperationsState> emit,
+  ) async {
+    emit(AssessmentSheetLoadingState());
+    try {
+      final sheet = await operationsService.getAssessmentSheet(
+        event.assessmentId,
+      );
+      emit(AssessmentSheetSuccessState(sheet: sheet));
+    } catch (e) {
+      emit(AssessmentSheetFailedState(message: _errMsg(e)));
+    }
+  }
+
+  Future<void> _onBulkSubmitAssessmentScores(
+    BulkSubmitAssessmentScoresEvent event,
+    Emitter<OperationsState> emit,
+  ) async {
+    emit(BulkSubmitAssessmentScoresLoadingState());
+    try {
+      final res = await operationsService.bulkSubmitAssessmentScores(
+        assessmentId: event.assessmentId,
+        scores: event.scores,
+        isPublishedToParents: event.isPublishedToParents,
+        notifyParents: event.notifyParents,
+        channels: event.channels,
+      );
+      emit(
+        BulkSubmitAssessmentScoresSuccessState(
+          createdCount: (res['created_count'] as num?)?.toInt() ?? 0,
+          updatedCount: (res['updated_count'] as num?)?.toInt() ?? 0,
+          deletedCount: (res['deleted_count'] as num?)?.toInt() ?? 0,
+          isPublishedToParents:
+              res['is_published_to_parents'] as bool? ?? false,
+          notifiedParentsCount:
+              (res['notified_parents_count'] as num?)?.toInt() ?? 0,
+        ),
+      );
+    } catch (e) {
+      emit(BulkSubmitAssessmentScoresFailedState(message: _errMsg(e)));
+    }
+  }
+
+  Future<void> _onPublishAssessment(
+    PublishAssessmentEvent event,
+    Emitter<OperationsState> emit,
+  ) async {
+    emit(PublishAssessmentLoadingState());
+    try {
+      final res = await operationsService.publishAssessment(
+        assessmentId: event.assessmentId,
+        isPublishedToParents: event.isPublishedToParents,
+        notifyParents: event.notifyParents,
+        channels: event.channels,
+      );
+      emit(
+        PublishAssessmentSuccessState(
+          assessment: res.assessment,
+          notifiedParentsCount: res.notifiedParentsCount,
+        ),
+      );
+    } catch (e) {
+      emit(PublishAssessmentFailedState(message: _errMsg(e)));
+    }
+  }
+
+  Future<void> _onExportAssessmentExcel(
+    ExportAssessmentExcelEvent event,
+    Emitter<OperationsState> emit,
+  ) async {
+    emit(ExportAssessmentExcelLoadingState());
+    try {
+      final path = await operationsService.exportAssessmentExcel(
+        event.assessmentId,
+      );
+      emit(ExportAssessmentExcelSuccessState(filePath: path));
+    } catch (e) {
+      emit(ExportAssessmentExcelFailedState(message: _errMsg(e)));
+    }
+  }
+
   void _onReset(ResetOperationsBlocEvent event, Emitter<OperationsState> emit) {
     _cachedParentDashboard = null;
     _isLoadingParentDashboard = false;
     emit(OperationsInitial());
+  }
+
+  Future<void> _onExportDisciplineExcel(
+    ExportDisciplineExcelEvent event,
+    Emitter<OperationsState> emit,
+  ) async {
+    emit(ExportDisciplineExcelLoadingState());
+    try {
+      final path = await operationsService.exportDisciplineExcel(
+        classroomId: event.classroomId,
+        studentId: event.studentId,
+        category: event.category,
+        dateFrom: event.dateFrom,
+        dateTo: event.dateTo,
+      );
+      emit(ExportDisciplineExcelSuccessState(filePath: path));
+    } catch (e) {
+      emit(ExportDisciplineExcelFailedState(message: _errMsg(e)));
+    }
   }
 
   String _errMsg(Object e) => getAppErrorMessage(e);

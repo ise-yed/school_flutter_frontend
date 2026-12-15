@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:school_flutter_frontend/core/utils/app_error.dart';
-
+import 'package:school_flutter_frontend/core/utils/excel_downloader.dart';
 import 'package:school_flutter_frontend/core/utils/api_provider.dart';
 import 'package:school_flutter_frontend/features/schools/models/school_models.dart';
 
@@ -382,5 +382,55 @@ class StudentService {
     } on DioException catch (e) {
       _rethrow(e);
     }
+  }
+
+  // ==================== ۵. خروجی اکسل گزارش جامع فعالیت‌ها ====================
+  Future<String> exportStudentActivityExcel({
+    required int studentId,
+    String? nationalCode,
+    String? dateFrom,
+    String? dateTo,
+  }) {
+    final Map<String, dynamic> params = {};
+    if (dateFrom != null && dateFrom.trim().isNotEmpty) {
+      params['date_from'] = dateFrom.trim();
+    }
+    if (dateTo != null && dateTo.trim().isNotEmpty) {
+      params['date_to'] = dateTo.trim();
+    }
+
+    final suffix = (nationalCode != null && nationalCode.isNotEmpty)
+        ? nationalCode
+        : studentId.toString();
+
+    return ExcelDownloader.downloadAndOpen(
+      endpoint: 'students/$studentId/activity-report/',
+      fileName: 'student_activity_$suffix.xlsx',
+      queryParameters: params,
+    );
+  }
+
+  Future<String> exportClassActivityExcel({
+    int? classroomId,
+    String? dateFrom,
+    String? dateTo,
+    bool includePresent = false,
+  }) {
+    final Map<String, dynamic> params = {'include_present': includePresent};
+    if (classroomId != null) params['classroom'] = classroomId;
+    if (dateFrom != null && dateFrom.trim().isNotEmpty) {
+      params['date_from'] = dateFrom.trim();
+    }
+    if (dateTo != null && dateTo.trim().isNotEmpty) {
+      params['date_to'] = dateTo.trim();
+    }
+
+    return ExcelDownloader.downloadAndOpen(
+      endpoint: 'students/activity-report/',
+      fileName: classroomId != null
+          ? 'class_${classroomId}_activity_report.xlsx'
+          : 'school_activity_report.xlsx',
+      queryParameters: params,
+    );
   }
 }

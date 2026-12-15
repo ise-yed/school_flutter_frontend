@@ -14,6 +14,10 @@ import 'package:school_flutter_frontend/features/operations/models/operations_mo
 import 'package:school_flutter_frontend/features/schools/models/school_models.dart';
 import 'package:school_flutter_frontend/features/students/models/student_models.dart';
 import 'package:toastification/toastification.dart';
+import 'package:school_flutter_frontend/core/utils/navigator.dart';
+import 'package:school_flutter_frontend/features/operations/models/assessment_models.dart';
+import 'package:school_flutter_frontend/features/operations/screens/assessment_sheet_screen.dart';
+import 'package:school_flutter_frontend/features/schools/widgets/confirm_delete_dialog.dart';
 
 import '../widgets/widgets.dart';
 
@@ -30,10 +34,12 @@ class AttendanceAndDisciplineScreen extends StatefulWidget {
 class _AttendanceAndDisciplineScreenState
     extends State<AttendanceAndDisciplineScreen> {
   final PagingController<int, AttendanceRecordModel>
-      _attendancePagingController = PagingController(firstPageKey: 1);
+  _attendancePagingController = PagingController(firstPageKey: 1);
   final PagingController<int, DisciplinaryRecordModel>
-      _disciplinePagingController = PagingController(firstPageKey: 1);
-
+  _disciplinePagingController = PagingController(firstPageKey: 1);
+  final PagingController<int, AssessmentModel> _assessmentsPagingController =
+      PagingController(firstPageKey: 1);
+  int? _assessmentsClassroomFilter;
   List<ClassroomModel> _classrooms = [];
   List<GradeModel> _grades = [];
   List<StudentModel> _students = [];
@@ -81,6 +87,15 @@ class _AttendanceAndDisciplineScreenState
       );
     });
 
+    _assessmentsPagingController.addPageRequestListener((pageKey) {
+      bloc.add(
+        GetAssessmentsListEvent(
+          page: pageKey,
+          classroomId: _assessmentsClassroomFilter,
+        ),
+      );
+    });
+
     _loadAllInitial();
   }
 
@@ -88,6 +103,7 @@ class _AttendanceAndDisciplineScreenState
   void dispose() {
     _attendancePagingController.dispose();
     _disciplinePagingController.dispose();
+    _assessmentsPagingController.dispose();
     super.dispose();
   }
 
@@ -97,6 +113,61 @@ class _AttendanceAndDisciplineScreenState
     if (_isAdmin) {
       bloc.add(GetAnnouncementsAndDeliveriesEvent(page: 1));
     }
+  }
+
+  void _resetAndReloadAssessmentsList() {
+    final bloc = BlocProvider.of<OperationsBloc>(context);
+    _assessmentsPagingController.value = const PagingState(
+      nextPageKey: null,
+      error: null,
+      itemList: [],
+    );
+    bloc.add(
+      GetAssessmentsListEvent(
+        page: 1,
+        classroomId: _assessmentsClassroomFilter,
+      ),
+    );
+  }
+
+  Future<void> _openAssessmentSheet(AssessmentModel item) async {
+    await goScreen(
+      context: context,
+      screen: AssessmentSheetScreen(
+        assessmentId: item.id,
+        initialAssessment: item,
+      ),
+    );
+    if (mounted) {
+      _resetAndReloadAssessmentsList();
+    }
+  }
+
+  void _showAssessmentFormDialog({AssessmentModel? existing}) {
+    AssessmentFormBottomSheet.show(
+      context,
+      existing: existing,
+      classrooms: _classrooms,
+      defaultDate: _sheetJalaliDate,
+      onSuccess: (saved) {
+        _resetAndReloadAssessmentsList();
+        if (existing == null && mounted) {
+          _openAssessmentSheet(saved);
+        }
+      },
+    );
+  }
+
+  Future<void> _handleDeleteAssessment(AssessmentModel item) async {
+    final confirmed = await showConfirmDeleteDialog(
+      context: context,
+      title: 'حذف ارزشیابی «${item.title}»',
+      content: 'آیا از حذف این ارزشیابی و تمام نمرات ثبت‌شده آن اطمینان دارید؟',
+    );
+    if (!confirmed || !mounted) return;
+    context.read<OperationsBloc>().add(
+      DeleteAssessmentEvent(assessmentId: item.id),
+    );
   }
 
   void _loadAttendanceSheet() {
@@ -191,8 +262,9 @@ class _AttendanceAndDisciplineScreenState
       context,
       grades: _grades,
       classrooms: _classrooms,
-      onSuccess: () =>
-          context.read<OperationsBloc>().add(GetAnnouncementsAndDeliveriesEvent(page: 1)),
+      onSuccess: () => context.read<OperationsBloc>().add(
+        GetAnnouncementsAndDeliveriesEvent(page: 1),
+      ),
     );
   }
 
@@ -202,6 +274,7 @@ class _AttendanceAndDisciplineScreenState
       Tab(height: 38.h, text: 'ثبت حضور کلاسی'),
       Tab(height: 38.h, text: 'سوابق حضور'),
       Tab(height: 38.h, text: 'پرونده انضباطی'),
+      Tab(height: 38.h, text: 'ارزشیابی و نمرات'),
       if (_isAdmin) Tab(height: 38.h, text: 'اعلان‌ها و لاگ ارسال'),
     ];
 
@@ -301,8 +374,23 @@ class _AttendanceAndDisciplineScreenState
                                 _loadAllInitial();
                                 _resetAndReloadAttendanceHistory();
                                 _resetAndReloadDisciplineList();
+                                _resetAndReloadAssessmentsList();
                               },
                               icon: const Icon(Icons.refresh_rounded),
+                            ),
+                            IconButton(
+                              tooltip: 'خروجی اکسل انضباطی و فعالیت‌ها',
+                              onPressed: () => ExcelExportBottomSheet.show(
+                                context,
+                                classrooms: _classrooms,
+                                initialMode: ExcelExportMode.disciplineOnly,
+                                initialClassroomId: _historyClassroomFilter,
+                                initialCategory: _disciplineCategoryFilter,
+                              ),
+                              icon: const Icon(
+                                Icons.file_download_outlined,
+                                color: AppColors.primary500,
+                              ),
                             ),
                           ],
                         ),
@@ -330,98 +418,124 @@ class _AttendanceAndDisciplineScreenState
                     tabs: tabs,
                   ),
                   Expanded(
-                    child: state is OperationsMetaDataLoadingState &&
+                    child:
+                        state is OperationsMetaDataLoadingState &&
                             _classrooms.isEmpty
                         ? GlobalLoadingSection()
                         : state is OperationsMetaDataFailedState &&
-                                _classrooms.isEmpty
-                            ? GlobalErrorSection(
-                                message: state.message,
-                                onRetry: _loadAllInitial,
-                              )
-                            : TabBarView(
-                                children: [
-                                  AttendanceSheetTab(
-                                    classrooms: _classrooms,
-                                    selectedClassroomId: _sheetClassroomId,
-                                    selectedJalaliDate: _sheetJalaliDate,
-                                    selectedSessionNumber: _sheetSessionNumber,
-                                    currentSheet: _currentSheet,
-                                    onClassroomChanged: (id) {
-                                      setState(() => _sheetClassroomId = id);
-                                      _loadAttendanceSheet();
-                                    },
-                                    onDateChanged: (d) {
-                                      setState(() => _sheetJalaliDate = d);
-                                      _loadAttendanceSheet();
-                                    },
-                                    onSessionChanged: (s) {
-                                      setState(() => _sheetSessionNumber = s);
-                                      _loadAttendanceSheet();
-                                    },
-                                    onStudentStatusChanged: (idx, status) {
-                                      setState(() {
-                                        _currentSheet?.students[idx].status =
-                                            status;
-                                      });
-                                    },
-                                    onSubmit: _submitAttendanceSheet,
-                                  ),
-                                  AttendanceHistoryTab(
-                                    classrooms: _classrooms,
-                                    classroomFilter: _historyClassroomFilter,
-                                    pagingController:
-                                        _attendancePagingController,
-                                    onClassroomFilterChanged: (filter) {
-                                      _historyClassroomFilter = filter;
-                                      _resetAndReloadAttendanceHistory();
-                                    },
-                                    onRetry: _resetAndReloadAttendanceHistory,
-                                    onShowAuditHistory: (rec) =>
-                                        _showAuditHistoryBottomSheet(
+                              _classrooms.isEmpty
+                        ? GlobalErrorSection(
+                            message: state.message,
+                            onRetry: _loadAllInitial,
+                          )
+                        : TabBarView(
+                            children: [
+                              AttendanceSheetTab(
+                                classrooms: _classrooms,
+                                selectedClassroomId: _sheetClassroomId,
+                                selectedJalaliDate: _sheetJalaliDate,
+                                selectedSessionNumber: _sheetSessionNumber,
+                                currentSheet: _currentSheet,
+                                onClassroomChanged: (id) {
+                                  setState(() => _sheetClassroomId = id);
+                                  _loadAttendanceSheet();
+                                },
+                                onDateChanged: (d) {
+                                  setState(() => _sheetJalaliDate = d);
+                                  _loadAttendanceSheet();
+                                },
+                                onSessionChanged: (s) {
+                                  setState(() => _sheetSessionNumber = s);
+                                  _loadAttendanceSheet();
+                                },
+                                onStudentStatusChanged: (idx, status) {
+                                  setState(() {
+                                    _currentSheet?.students[idx].status =
+                                        status;
+                                  });
+                                },
+                                onSubmit: _submitAttendanceSheet,
+                              ),
+                              AttendanceHistoryTab(
+                                classrooms: _classrooms,
+                                classroomFilter: _historyClassroomFilter,
+                                pagingController: _attendancePagingController,
+                                onClassroomFilterChanged: (filter) {
+                                  _historyClassroomFilter = filter;
+                                  _resetAndReloadAttendanceHistory();
+                                },
+                                onRetry: _resetAndReloadAttendanceHistory,
+                                onShowAuditHistory: (rec) =>
+                                    _showAuditHistoryBottomSheet(
                                       title:
                                           'تاریخچه تغییرات حضور «${rec.studentFullName}»',
                                       recordId: rec.id,
                                       isAttendance: true,
                                     ),
-                                  ),
-                                  DisciplineTab(
-                                    pagingController:
-                                        _disciplinePagingController,
-                                    categoryFilter: _disciplineCategoryFilter,
-                                    onCategoryFilterChanged: (filter) {
-                                      _disciplineCategoryFilter = filter;
-                                      _resetAndReloadDisciplineList();
-                                    },
-                                    onRetry: _resetAndReloadDisciplineList,
-                                    onAddNew: () => _showDisciplineFormDialog(),
-                                    onShowAuditHistory: (item) =>
-                                        _showAuditHistoryBottomSheet(
+                              ),
+                              DisciplineTab(
+                                pagingController: _disciplinePagingController,
+                                categoryFilter: _disciplineCategoryFilter,
+                                onCategoryFilterChanged: (filter) {
+                                  _disciplineCategoryFilter = filter;
+                                  _resetAndReloadDisciplineList();
+                                },
+                                onRetry: _resetAndReloadDisciplineList,
+                                onAddNew: () => _showDisciplineFormDialog(),
+                                onShowAuditHistory: (item) =>
+                                    _showAuditHistoryBottomSheet(
                                       title:
                                           'تاریخچه تغییرات پرونده «${item.studentFullName}»',
                                       recordId: item.id,
                                       isAttendance: false,
                                     ),
-                                    onEdit: (item) =>
-                                        _showDisciplineFormDialog(
-                                      existing: item,
-                                    ),
-                                  ),
-                                  if (_isAdmin)
-                                    AnnouncementsTab(
-                                      announcements: _announcements,
-                                      deliveries: _deliveries,
-                                      onAddNew: _showCreateAnnouncementDialog,
-                                      onRetry: () => context
-                                          .read<OperationsBloc>()
-                                          .add(
-                                            GetAnnouncementsAndDeliveriesEvent(
-                                              page: 1,
-                                            ),
-                                          ),
-                                    ),
-                                ],
+                                onEdit: (item) =>
+                                    _showDisciplineFormDialog(existing: item),
                               ),
+
+                              AssessmentsTab(
+                                classrooms: _classrooms,
+                                classroomFilter: _assessmentsClassroomFilter,
+                                pagingController: _assessmentsPagingController,
+                                onClassroomFilterChanged: (filter) {
+                                  _assessmentsClassroomFilter = filter;
+                                  _resetAndReloadAssessmentsList();
+                                },
+                                onRetry: _resetAndReloadAssessmentsList,
+                                onAddNew: () => _showAssessmentFormDialog(),
+                                onOpenSheet: _openAssessmentSheet,
+                                onEdit: (item) =>
+                                    _showAssessmentFormDialog(existing: item),
+                                onDelete: _handleDeleteAssessment,
+                                onExportExcel: (item) =>
+                                    context.read<OperationsBloc>().add(
+                                      ExportAssessmentExcelEvent(
+                                        assessmentId: item.id,
+                                      ),
+                                    ),
+                                onShowHistory: (item) =>
+                                    AuditHistoryBottomSheet.show(
+                                      context,
+                                      title: 'تاریخچه تغییرات «${item.title}»',
+                                      recordId: item.id,
+                                      isAttendance: false,
+                                      isAssessment: true,
+                                    ),
+                              ),
+                              if (_isAdmin)
+                                AnnouncementsTab(
+                                  announcements: _announcements,
+                                  deliveries: _deliveries,
+                                  onAddNew: _showCreateAnnouncementDialog,
+                                  onRetry: () =>
+                                      context.read<OperationsBloc>().add(
+                                        GetAnnouncementsAndDeliveriesEvent(
+                                          page: 1,
+                                        ),
+                                      ),
+                                ),
+                            ],
+                          ),
                   ),
                 ],
               );

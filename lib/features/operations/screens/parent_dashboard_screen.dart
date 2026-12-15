@@ -7,11 +7,14 @@ import 'package:school_flutter_frontend/core/widgets/global_error_section.dart';
 import 'package:school_flutter_frontend/core/widgets/global_loading_section.dart';
 import 'package:school_flutter_frontend/core/widgets/notification_bell_button.dart';
 import 'package:school_flutter_frontend/features/operations/bloc/operations_bloc.dart';
+import 'package:school_flutter_frontend/features/operations/models/assessment_models.dart';
 import 'package:school_flutter_frontend/features/operations/models/operations_models.dart';
+import 'package:school_flutter_frontend/features/operations/widgets/excel_export_bottom_sheet.dart';
 import 'package:school_flutter_frontend/features/students/models/student_models.dart';
 
 class ParentDashboardScreen extends StatefulWidget {
-  final int initialSection; // 0 = خلاصه، 1 = حضور و غیاب، 2 = پرونده انضباطی
+  /// 0 = خلاصه، 1 = حضور و غیاب، 2 = پرونده انضباطی، 3 = نمرات و ارزشیابی
+  final int initialSection;
 
   const ParentDashboardScreen({super.key, this.initialSection = 0});
 
@@ -24,6 +27,7 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
   int? _selectedChildId;
   List<AttendanceRecordModel> _attendances = [];
   List<DisciplinaryRecordModel> _disciplines = [];
+  List<AssessmentScoreModel> _assessmentScores = [];
 
   @override
   void initState() {
@@ -35,6 +39,7 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
       _selectedChildId = cached.selectedChildId;
       _attendances = cached.attendances;
       _disciplines = cached.disciplines;
+      _assessmentScores = cached.assessmentScores;
     } else if (widget.initialSection == 0) {
       bloc.add(GetParentDashboardDataEvent());
     }
@@ -64,6 +69,7 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
                 _selectedChildId = state.selectedChildId;
                 _attendances = state.attendances;
                 _disciplines = state.disciplines;
+                _assessmentScores = state.assessmentScores;
               });
             } else if (state is OperationsInitial) {
               setState(() {
@@ -71,6 +77,7 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
                 _selectedChildId = null;
                 _attendances = [];
                 _disciplines = [];
+                _assessmentScores = [];
               });
             }
           },
@@ -111,13 +118,38 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
                             ),
                             SizedBox(height: 2.h),
                             Text(
-                              'مشاهده وضعیت تحصیلی، حضور و غیاب و انضباط فرزند',
+                              'مشاهده وضعیت تحصیلی، حضور و غیاب، انضباط و نمرات فرزند',
                               style: theme.textTheme.bodySmall,
                             ),
                           ],
                         ),
                       ),
-                      const NotificationBellButton(),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (_selectedChildId != null)
+                            IconButton(
+                              tooltip: 'دانلود کارنامه اکسل فرزند',
+                              onPressed: () {
+                                final selectedChild = _children
+                                    .where((c) => c.id == _selectedChildId)
+                                    .firstOrNull;
+                                if (selectedChild == null) return;
+                                ExcelExportBottomSheet.show(
+                                  context,
+                                  classrooms: const [],
+                                  initialMode: ExcelExportMode.fullActivity,
+                                  fixedStudent: selectedChild,
+                                );
+                              },
+                              icon: const Icon(
+                                Icons.file_download_outlined,
+                                color: AppColors.primary500,
+                              ),
+                            ),
+                          const NotificationBellButton(),
+                        ],
+                      ),
                     ],
                   ),
                   SizedBox(height: 16.h),
@@ -145,6 +177,16 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
                     ),
                   SizedBox(height: 16.h),
                   if (widget.initialSection == 0) _buildOverviewSection(),
+                  if (widget.initialSection == 0 ||
+                      widget.initialSection == 3) ...[
+                    SizedBox(height: 16.h),
+                    Text(
+                      'نتایج ارزشیابی و امتحانات فرزند',
+                      style: theme.textTheme.headlineMedium,
+                    ),
+                    SizedBox(height: 8.h),
+                    _buildAssessmentScoresList(),
+                  ],
                   if (widget.initialSection == 0 ||
                       widget.initialSection == 1) ...[
                     SizedBox(height: 16.h),
@@ -214,6 +256,14 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
             color: AppColors.error,
           ),
         ),
+        SizedBox(width: 8.w),
+        Expanded(
+          child: _buildStatCard(
+            label: 'ارزشیابی',
+            count: _assessmentScores.length,
+            color: AppColors.primary500,
+          ),
+        ),
       ],
     );
   }
@@ -225,7 +275,7 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
   }) {
     final theme = Theme.of(context);
     return Container(
-      padding: EdgeInsets.symmetric(vertical: 14.h, horizontal: 10.w),
+      padding: EdgeInsets.symmetric(vertical: 14.h, horizontal: 6.w),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceBright,
         borderRadius: BorderRadius.circular(14.r),
@@ -241,6 +291,80 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
           Text(label, style: theme.textTheme.bodySmall),
         ],
       ),
+    );
+  }
+
+  Widget _buildAssessmentScoresList() {
+    final theme = Theme.of(context);
+    if (_assessmentScores.isEmpty) {
+      return Text(
+        'هنوز نتیجه ارزشیابی منتشرشده‌ای ثبت نشده است.',
+        style: theme.textTheme.bodySmall,
+      );
+    }
+
+    return Column(
+      children: _assessmentScores
+          .map(
+            (sc) => Container(
+              margin: EdgeInsets.only(bottom: 10.h),
+              padding: EdgeInsets.all(14.r),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surfaceBright,
+                borderRadius: BorderRadius.circular(14.r),
+                border: Border.all(color: theme.colorScheme.surfaceDim),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          '${sc.subjectName} • ${sc.assessmentTitle}',
+                          style: theme.textTheme.titleMedium,
+                        ),
+                      ),
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 10.w,
+                          vertical: 4.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: sc.isAbsent
+                              ? AppColors.statusCancelledBg
+                              : AppColors.statusConfirmedBg,
+                          borderRadius: BorderRadius.circular(8.r),
+                        ),
+                        child: Text(
+                          sc.displayResult,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: sc.isAbsent
+                                ? AppColors.statusCancelledFg
+                                : AppColors.statusConfirmedFg,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 4.h),
+                  Text(
+                    '${sc.assessmentTypeDisplay} • تاریخ ${sc.assessmentDate} • کلاس ${sc.classroomName}',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                  if (sc.note.isNotEmpty) ...[
+                    SizedBox(height: 6.h),
+                    Text(
+                      'یادداشت معلم: ${sc.note}',
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          )
+          .toList(),
     );
   }
 

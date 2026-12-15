@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:school_flutter_frontend/features/students/bloc/students_bloc.dart';
+import 'package:school_flutter_frontend/features/students/service/student_service.dart';
 import 'package:school_flutter_frontend/firebase_options.dart';
 import 'package:school_flutter_frontend/features/schools/bloc/schools_bloc.dart';
 import 'package:school_flutter_frontend/features/schools/service/school_service.dart';
@@ -71,6 +73,10 @@ Future<void> bootstrap() async {
           ),
           BlocProvider<SchoolsBloc>(
             create: (context) => SchoolsBloc(SchoolService()),
+          ),
+          BlocProvider<StudentsBloc>(
+            create: (context) =>
+                StudentsBloc(StudentService(), SchoolService()),
           ),
         ],
         child: ScreenUtilInit(

@@ -219,3 +219,22 @@ class ImportLogsFailedState extends StudentsState {
 
   ImportLogsFailedState({required this.message});
 }
+
+// -------------------- خروجی اکسل گزارش فعالیت‌ها --------------------
+class ExportExcelReportLoadingState extends StudentsState {}
+
+class ExportExcelReportSuccessState extends StudentsState {
+  final String filePath;
+  final String message;
+
+  ExportExcelReportSuccessState({
+    required this.filePath,
+    required this.message,
+  });
+}
+
+class ExportExcelReportFailedState extends StudentsState {
+  final String message;
+
+  ExportExcelReportFailedState({required this.message});
+}

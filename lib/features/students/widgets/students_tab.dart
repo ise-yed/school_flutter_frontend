@@ -24,7 +24,7 @@ class StudentsTab extends StatefulWidget {
   final VoidCallback onAddStudent;
   final ValueChanged<StudentModel> onEditStudent;
   final ValueChanged<StudentModel> onAssignParent;
-
+  final ValueChanged<StudentModel> onExportStudentActivity;
   const StudentsTab({
     super.key,
     required this.isAdmin,
@@ -37,6 +37,7 @@ class StudentsTab extends StatefulWidget {
     required this.onAddStudent,
     required this.onEditStudent,
     required this.onAssignParent,
+    required this.onExportStudentActivity,
   });
 
   @override
@@ -103,6 +104,8 @@ class _StudentsTabState extends State<StudentsTab>
                 separatorBuilder: (context, index) => SizedBox(height: 10.h),
                 builderDelegate: PagedChildBuilderDelegate<StudentModel>(
                   itemBuilder: (context, st, index) => StudentCard(
+                    onExportActivityReport: () =>
+                        widget.onExportStudentActivity(st),
                     student: st,
                     isAdmin: widget.isAdmin,
                     onAssignParent: () => widget.onAssignParent(st),

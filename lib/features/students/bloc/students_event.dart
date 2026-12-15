@@ -187,3 +187,33 @@ class GetImportLogsEvent extends StudentsEvent {
 
 /// ریست کامل وضعیت BLoC هنگام خروج کاربر
 class ResetStudentsBlocEvent extends StudentsEvent {}
+
+/// دانلود اکسل کارنامه جامع یک دانش‌آموز (حضور و غیاب + انضباطی)
+class ExportStudentActivityExcelEvent extends StudentsEvent {
+  final int studentId;
+  final String? nationalCode;
+  final String? dateFrom;
+  final String? dateTo;
+
+  ExportStudentActivityExcelEvent({
+    required this.studentId,
+    this.nationalCode,
+    this.dateFrom,
+    this.dateTo,
+  });
+}
+
+/// دانلود اکسل گزارش جامع فعالیت‌های یک کلاس یا کل مدرسه
+class ExportClassActivityExcelEvent extends StudentsEvent {
+  final int? classroomId;
+  final String? dateFrom;
+  final String? dateTo;
+  final bool includePresent;
+
+  ExportClassActivityExcelEvent({
+    this.classroomId,
+    this.dateFrom,
+    this.dateTo,
+    this.includePresent = false,
+  });
+}

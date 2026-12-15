@@ -141,7 +141,7 @@ class _RootScreenState extends State<RootScreen> {
       default:
         return [
           _RoleNavTab(
-            label: isEn ? 'Overview' : 'فرزندان من',
+            label: isEn ? 'Overview' : 'فرزندان',
             icon: Icons.child_care_rounded,
             page: const ParentDashboardScreen(
               key: ValueKey('parent_overview_screen'),
@@ -149,7 +149,15 @@ class _RootScreenState extends State<RootScreen> {
             ),
           ),
           _RoleNavTab(
-            label: isEn ? 'Attendance' : 'حضور و غیاب',
+            label: isEn ? 'Scores' : 'نمرات',
+            icon: Icons.grading_rounded,
+            page: const ParentDashboardScreen(
+              key: ValueKey('parent_assessments_screen'),
+              initialSection: 3,
+            ),
+          ),
+          _RoleNavTab(
+            label: isEn ? 'Attendance' : 'حضور',
             icon: Icons.event_available_rounded,
             page: const ParentDashboardScreen(
               key: ValueKey('parent_attendance_screen'),
@@ -157,7 +165,7 @@ class _RootScreenState extends State<RootScreen> {
             ),
           ),
           _RoleNavTab(
-            label: isEn ? 'Discipline' : 'پرونده انضباطی',
+            label: isEn ? 'Discipline' : 'انضباط',
             icon: Icons.assignment_rounded,
             page: const ParentDashboardScreen(
               key: ValueKey('parent_discipline_screen'),
@@ -165,7 +173,7 @@ class _RootScreenState extends State<RootScreen> {
             ),
           ),
           _RoleNavTab(
-            label: isEn ? 'Profile' : 'حساب کاربری',
+            label: isEn ? 'Profile' : 'حساب',
             icon: Icons.person_rounded,
             page: const ProfileScreen(key: ValueKey('parent_profile_screen')),
           ),
