@@ -48,10 +48,7 @@ class AnnouncementsTab extends StatelessWidget {
             return GlobalLoadingSection();
           }
           if (state is AnnouncementsFailedState && announcements.isEmpty) {
-            return GlobalErrorSection(
-              message: state.message,
-              onRetry: onRetry,
-            );
+            return GlobalErrorSection(message: state.message, onRetry: onRetry);
           }
 
           return ListView(
@@ -71,23 +68,23 @@ class AnnouncementsTab extends StatelessWidget {
                 ...announcements.map(
                   (ann) => AnnouncementCard(announcement: ann),
                 ),
-              SizedBox(height: 20.h),
-              Text(
-                'لاگ وضعیت ارسال پیامک و پوش (Celery)',
-                style: theme.textTheme.headlineMedium,
-              ),
-              SizedBox(height: 8.h),
-              if (deliveries.isEmpty)
-                Text(
-                  'لاگ ارسالی ثبت نشده است.',
-                  style: theme.textTheme.bodySmall,
-                )
-              else
-                ...deliveries
-                    .take(15)
-                    .map(
-                      (d) => NotificationDeliveryCard(delivery: d),
-                    ),
+              // SizedBox(height: 20.h),
+              // Text(
+              //   'لاگ وضعیت ارسال پیامک و پوش (Celery)',
+              //   style: theme.textTheme.headlineMedium,
+              // ),
+              // SizedBox(height: 8.h),
+              // if (deliveries.isEmpty)
+              //   Text(
+              //     'لاگ ارسالی ثبت نشده است.',
+              //     style: theme.textTheme.bodySmall,
+              //   ),
+              // else
+              //   ...deliveries
+              //       .take(15)
+              //       .map(
+              //         (d) => NotificationDeliveryCard(delivery: d),
+              //       ),
             ],
           );
         },

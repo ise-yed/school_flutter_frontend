@@ -20,7 +20,8 @@ class AttendanceSheetTab extends StatelessWidget {
   final ValueChanged<int?> onClassroomChanged;
   final ValueChanged<String> onDateChanged;
   final ValueChanged<int> onSessionChanged;
-  final void Function(int studentIndex, String newStatus) onStudentStatusChanged;
+  final void Function(int studentIndex, String newStatus)
+  onStudentStatusChanged;
   final VoidCallback onSubmit;
 
   const AttendanceSheetTab({
@@ -71,7 +72,6 @@ class AttendanceSheetTab extends StatelessWidget {
           children: [
             Container(
               padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 12.h),
-              color: theme.colorScheme.surfaceBright,
               child: Column(
                 children: [
                   if (classrooms.isNotEmpty)
@@ -135,26 +135,26 @@ class AttendanceSheetTab extends StatelessWidget {
               child: isSheetLoading
                   ? GlobalLoadingSection()
                   : currentSheet == null || currentSheet!.students.isEmpty
-                      ? const Center(
-                          child: Text(
-                            'دانش‌آموزی در این کلاس یافت نشد یا به این زنگ دسترسی ندارید.',
-                          ),
-                        )
-                      : ListView.separated(
-                          padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 16.h),
-                          itemCount: currentSheet!.students.length,
-                          separatorBuilder: (context, index) =>
-                              SizedBox(height: 10.h),
-                          itemBuilder: (context, index) {
-                            final st = currentSheet!.students[index];
-                            return AttendanceSheetStudentCard(
-                              index: index,
-                              student: st,
-                              onStatusChanged: (status) =>
-                                  onStudentStatusChanged(index, status),
-                            );
-                          },
-                        ),
+                  ? const Center(
+                      child: Text(
+                        'دانش‌آموزی در این کلاس یافت نشد یا به این زنگ دسترسی ندارید.',
+                      ),
+                    )
+                  : ListView.separated(
+                      padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 16.h),
+                      itemCount: currentSheet!.students.length,
+                      separatorBuilder: (context, index) =>
+                          SizedBox(height: 10.h),
+                      itemBuilder: (context, index) {
+                        final st = currentSheet!.students[index];
+                        return AttendanceSheetStudentCard(
+                          index: index,
+                          student: st,
+                          onStatusChanged: (status) =>
+                              onStudentStatusChanged(index, status),
+                        );
+                      },
+                    ),
             ),
             if (currentSheet != null && currentSheet!.students.isNotEmpty)
               Padding(

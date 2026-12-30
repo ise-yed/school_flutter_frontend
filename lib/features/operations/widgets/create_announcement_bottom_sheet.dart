@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:school_flutter_frontend/core/themes/app_colors.dart';
 import 'package:school_flutter_frontend/core/utils/snakbar.dart';
 import 'package:school_flutter_frontend/core/widgets/dropdown.dart';
 import 'package:school_flutter_frontend/core/widgets/main_button.dart';
@@ -70,10 +71,10 @@ class _CreateAnnouncementBottomSheetState
     super.initState();
     _titleCtrl = TextEditingController();
     _bodyCtrl = TextEditingController();
-    _targetGradeId =
-        widget.grades.isNotEmpty ? widget.grades.first.id : null;
-    _targetClassroomId =
-        widget.classrooms.isNotEmpty ? widget.classrooms.first.id : null;
+    _targetGradeId = widget.grades.isNotEmpty ? widget.grades.first.id : null;
+    _targetClassroomId = widget.classrooms.isNotEmpty
+        ? widget.classrooms.first.id
+        : null;
   }
 
   @override
@@ -160,9 +161,7 @@ class _CreateAnnouncementBottomSheetState
                       .map((g) => g.title)
                       .firstOrNull,
                   dataList: widget.grades
-                      .map(
-                        (g) => FilterModel(name: g.title, code: g.id),
-                      )
+                      .map((g) => FilterModel(name: g.title, code: g.id))
                       .toList(),
                   onChanged: (item) =>
                       setState(() => _targetGradeId = item?.code),
@@ -201,16 +200,47 @@ class _CreateAnnouncementBottomSheetState
                 spacing: 8.w,
                 children: [
                   FilterChip(
+                    backgroundColor: Theme.of(context)
+                        .colorScheme
+                        .tertiaryFixedDim,
+                    selectedColor: AppColors.primary500,
+                    labelStyle: Theme.of(context).textTheme.labelLarge
+                        ?.copyWith(
+                          color: _chInApp
+                              ? Theme.of(context).colorScheme.onPrimary
+                              : Theme.of(context).colorScheme.onSurface,
+                        ),
+
                     label: const Text('درون‌برنامه‌ای'),
                     selected: _chInApp,
                     onSelected: (v) => setState(() => _chInApp = v),
                   ),
                   FilterChip(
+                    backgroundColor: Theme.of(context)
+                        .colorScheme
+                        .tertiaryFixedDim,
+                    selectedColor: AppColors.primary500,
+                    labelStyle: Theme.of(context).textTheme.labelLarge
+                        ?.copyWith(
+                          color: _chPush
+                              ? Theme.of(context).colorScheme.onPrimary
+                              : Theme.of(context).colorScheme.onSurface,
+                        ),
                     label: const Text('پوش‌نوتیفیکیشن (FCM)'),
                     selected: _chPush,
                     onSelected: (v) => setState(() => _chPush = v),
                   ),
                   FilterChip(
+                    backgroundColor: Theme.of(context)
+                        .colorScheme
+                        .tertiaryFixedDim,
+                    selectedColor: AppColors.primary500,
+                    labelStyle: Theme.of(context).textTheme.labelLarge
+                        ?.copyWith(
+                          color: _chSms
+                              ? Theme.of(context).colorScheme.onPrimary
+                              : Theme.of(context).colorScheme.onSurface,
+                        ),
                     label: const Text('پیامک (SMS)'),
                     selected: _chSms,
                     onSelected: (v) => setState(() => _chSms = v),

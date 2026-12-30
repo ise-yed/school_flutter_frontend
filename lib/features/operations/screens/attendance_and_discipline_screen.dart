@@ -360,9 +360,7 @@ class _AttendanceAndDisciplineScreenState
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          _isAdmin
-                              ? 'حضور و غیاب، انضباط و اعلان‌ها'
-                              : 'حضور و غیاب و انضباط کلاس من',
+                          _isAdmin ? 'انضباط و اعلان‌ها' : 'کلاس من',
                           style: Theme.of(context).textTheme.headlineMedium,
                         ),
                         Row(
@@ -456,6 +454,7 @@ class _AttendanceAndDisciplineScreenState
                                 },
                                 onSubmit: _submitAttendanceSheet,
                               ),
+
                               AttendanceHistoryTab(
                                 classrooms: _classrooms,
                                 classroomFilter: _historyClassroomFilter,

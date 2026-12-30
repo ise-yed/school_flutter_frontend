@@ -78,7 +78,10 @@ class LogoutDialog extends StatelessWidget {
                   Expanded(
                     child: CustomElevatedButton(
                       textStyle: Theme.of(context).textTheme.headlineMedium!
-                          .copyWith(fontSize: 12.75.sp),
+                          .copyWith(
+                            fontSize: 12.75.sp,
+                            color: Theme.of(context).colorScheme.onPrimary,
+                          ),
                       onTap: () {
                         Navigator.pop(context);
                       },

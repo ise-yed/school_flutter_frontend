@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:school_flutter_frontend/core/themes/app_colors.dart';
 
 import '../models/operations_models.dart';
 
 class AnnouncementCard extends StatelessWidget {
   final AnnouncementModel announcement;
 
-  const AnnouncementCard({
-    super.key,
-    required this.announcement,
-  });
+  const AnnouncementCard({super.key, required this.announcement});
 
   @override
   Widget build(BuildContext context) {
@@ -36,9 +34,13 @@ class AnnouncementCard extends StatelessWidget {
                 ),
               ),
               Chip(
+                backgroundColor: AppColors.statusConfirmedBg,
+
                 label: Text(
                   announcement.targetLabelFa,
-                  style: theme.textTheme.titleSmall,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: AppColors.statusConfirmedFg,
+                  ),
                 ),
               ),
             ],

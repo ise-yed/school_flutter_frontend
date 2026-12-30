@@ -116,11 +116,6 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
                               'پنل اولیا • ${currentUserModel.displayName}',
                               style: theme.textTheme.headlineMedium,
                             ),
-                            SizedBox(height: 2.h),
-                            Text(
-                              'مشاهده وضعیت تحصیلی، حضور و غیاب، انضباط و نمرات فرزند',
-                              style: theme.textTheme.bodySmall,
-                            ),
                           ],
                         ),
                       ),
@@ -129,6 +124,7 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
                         children: [
                           if (_selectedChildId != null)
                             IconButton(
+                              color: Theme.of(context).colorScheme.onSurface,
                               tooltip: 'دانلود کارنامه اکسل فرزند',
                               onPressed: () {
                                 final selectedChild = _children
@@ -142,9 +138,9 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
                                   fixedStudent: selectedChild,
                                 );
                               },
-                              icon: const Icon(
+                              icon: Icon(
                                 Icons.file_download_outlined,
-                                color: AppColors.primary500,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                           const NotificationBellButton(),
@@ -166,10 +162,11 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
                           selected: selected,
                           selectedColor: AppColors.primary500,
                           labelStyle: TextStyle(
+                            fontSize: 14.sp,
                             color: selected
                                 ? Colors.white
                                 : theme.colorScheme.onSurface,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w500,
                           ),
                           onSelected: (_) => _loadParentData(childId: child.id),
                         );
@@ -179,7 +176,7 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
                   if (widget.initialSection == 0) _buildOverviewSection(),
                   if (widget.initialSection == 0 ||
                       widget.initialSection == 3) ...[
-                    SizedBox(height: 16.h),
+                    SizedBox(height: 32.h),
                     Text(
                       'نتایج ارزشیابی و امتحانات فرزند',
                       style: theme.textTheme.headlineMedium,
@@ -189,7 +186,7 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
                   ],
                   if (widget.initialSection == 0 ||
                       widget.initialSection == 1) ...[
-                    SizedBox(height: 16.h),
+                    SizedBox(height: 32.h),
                     Text(
                       'سوابق حضور و غیاب فرزند',
                       style: theme.textTheme.headlineMedium,
@@ -199,7 +196,7 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
                   ],
                   if (widget.initialSection == 0 ||
                       widget.initialSection == 2) ...[
-                    SizedBox(height: 20.h),
+                    SizedBox(height: 32.h),
                     Text(
                       'پرونده انضباطی و تشویقی فرزند',
                       style: theme.textTheme.headlineMedium,

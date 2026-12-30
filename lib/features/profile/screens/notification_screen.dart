@@ -167,12 +167,20 @@ class _NotificationScreenState extends State<NotificationScreen> {
                   height: 48.h,
                   child: FilledButton.tonal(
                     style: FilledButton.styleFrom(
+                      backgroundColor: Theme.of(context)
+                          .colorScheme
+                          .primaryContainer,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14.r),
                       ),
                     ),
                     onPressed: () => Navigator.pop(bottomSheetContext),
-                    child: Text('close'.tr()),
+                    child: Text(
+                      'close'.tr(),
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        color: Theme.of(context).colorScheme.onPrimary,
+                      ),
+                    ),
                   ),
                 ),
               ],

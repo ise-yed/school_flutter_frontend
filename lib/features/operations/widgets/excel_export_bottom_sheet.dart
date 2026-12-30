@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:persian_datetime_picker/persian_datetime_picker.dart';
 import 'package:school_flutter_frontend/core/themes/app_colors.dart';
 import 'package:school_flutter_frontend/core/utils/snakbar.dart';
@@ -214,11 +215,28 @@ class _ExcelExportBottomSheetState extends State<ExcelExportBottomSheet> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      isSingleStudent
-                          ? 'خروجی اکسل «${widget.fixedStudent!.displayName}»'
-                          : 'دریافت خروجی اکسل گزارش‌ها',
-                      style: theme.textTheme.headlineMedium,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          isSingleStudent
+                              ? 'خروجی اکسل «${widget.fixedStudent!.displayName}»'
+                              : 'دریافت خروجی اکسل گزارش‌ها',
+                          style: theme.textTheme.headlineMedium,
+                        ),
+                        InkWell(
+                          onTap: () => Navigator.pop(context),
+                          child: SvgPicture.asset(
+                            "assets/icons/remove.svg",
+                            width: 24.w,
+                            height: 24.h,
+                            colorFilter: ColorFilter.mode(
+                              Theme.of(context).colorScheme.onSurface,
+                              BlendMode.srcIn,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                     SizedBox(height: 14.h),
 
@@ -228,29 +246,32 @@ class _ExcelExportBottomSheetState extends State<ExcelExportBottomSheet> {
                       runSpacing: 8.h,
                       children: [
                         ChoiceChip(
+                          backgroundColor: theme.colorScheme.outline,
                           label: const Text('فقط پرونده انضباطی'),
                           selected: _mode == ExcelExportMode.disciplineOnly,
                           selectedColor: AppColors.primary500,
-                          labelStyle: TextStyle(
-                            color: _mode == ExcelExportMode.disciplineOnly
-                                ? Colors.white
-                                : theme.colorScheme.onSurface,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          labelStyle: Theme.of(context).textTheme.labelMedium
+                              ?.copyWith(
+                                color: _mode == ExcelExportMode.disciplineOnly
+                                    ? Theme.of(context).colorScheme.onPrimary
+                                    : Theme.of(context).colorScheme.onSurface,
+                              ),
+
                           onSelected: (_) => setState(
                             () => _mode = ExcelExportMode.disciplineOnly,
                           ),
                         ),
                         ChoiceChip(
+                          backgroundColor: theme.colorScheme.outline,
                           label: const Text('کارنامه جامع (حضور + انضباطی)'),
                           selected: _mode == ExcelExportMode.fullActivity,
                           selectedColor: AppColors.primary500,
-                          labelStyle: TextStyle(
-                            color: _mode == ExcelExportMode.fullActivity
-                                ? Colors.white
-                                : theme.colorScheme.onSurface,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          labelStyle: Theme.of(context).textTheme.labelMedium
+                              ?.copyWith(
+                                color: _mode != ExcelExportMode.disciplineOnly
+                                    ? Theme.of(context).colorScheme.onPrimary
+                                    : Theme.of(context).colorScheme.onSurface,
+                              ),
                           onSelected: (_) => setState(
                             () => _mode = ExcelExportMode.fullActivity,
                           ),
@@ -284,6 +305,7 @@ class _ExcelExportBottomSheetState extends State<ExcelExportBottomSheet> {
                     if (_mode == ExcelExportMode.disciplineOnly) ...[
                       DropdownWidget(
                         hintText: 'دسته‌بندی انضباطی',
+
                         enableSearch: false,
                         defaultTitle: _selectedCategory == null
                             ? 'همه دسته‌ها'
@@ -330,7 +352,10 @@ class _ExcelExportBottomSheetState extends State<ExcelExportBottomSheet> {
                               Icons.calendar_today_rounded,
                               size: 16,
                             ),
-                            label: Text(_dateFrom ?? 'از تاریخ (اختیاری)'),
+                            label: Text(
+                              _dateFrom ?? 'از تاریخ',
+                              style: Theme.of(context).textTheme.labelMedium,
+                            ),
                           ),
                         ),
                         SizedBox(width: 8.w),
@@ -341,20 +366,26 @@ class _ExcelExportBottomSheetState extends State<ExcelExportBottomSheet> {
                               if (d != null) setState(() => _dateTo = d);
                             },
                             icon: const Icon(Icons.event_rounded, size: 16),
-                            label: Text(_dateTo ?? 'تا تاریخ (اختیاری)'),
+                            label: Text(
+                              _dateTo ?? 'تا تاریخ',
+                              style: Theme.of(context).textTheme.labelMedium,
+                            ),
                           ),
                         ),
                       ],
                     ),
                     if (_dateFrom != null || _dateTo != null)
                       Align(
-                        alignment: AlignmentDirectional.centerEnd,
+                        alignment: AlignmentDirectional.center,
                         child: TextButton(
                           onPressed: () => setState(() {
                             _dateFrom = null;
                             _dateTo = null;
                           }),
-                          child: const Text('پاک کردن بازه تاریخ'),
+                          child: Text(
+                            'پاک کردن بازه تاریخ',
+                            style: Theme.of(context).textTheme.headlineMedium,
+                          ),
                         ),
                       ),
 

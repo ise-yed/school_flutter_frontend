@@ -187,8 +187,8 @@ class _SplashScreenState extends State<SplashScreen> {
                     !isThemeLight.value
                         ? "assets/logo/logo_dark.svg"
                         : "assets/logo/logo_light.svg",
-                    height: 110.h,
-                    width: 110.w,
+                    height: 170.h,
+                    width: 170.w,
                   ),
                   SizedBox(height: 28.h),
                   if (_waitingForRetry)

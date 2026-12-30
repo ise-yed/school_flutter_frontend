@@ -285,8 +285,8 @@ class _AdminStudentsHubScreenState extends State<AdminStudentsHubScreen> {
                       children: [
                         Text(
                           _isAdmin
-                              ? 'دانش‌آموزان، اولیا و اکسل'
-                              : 'جستجو و لیست دانش‌آموزان کلاس من',
+                              ? 'اولیا و اکسل'
+                              : 'جستجو و لیست دانش‌آموزان',
                           style: Theme.of(context).textTheme.headlineMedium,
                         ),
                         Row(

@@ -126,8 +126,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       !isThemeLight.value
                           ? "assets/logo/logo_dark.svg"
                           : "assets/logo/logo_light.svg",
-                      height: 88.h,
-                      width: 88.w,
+                      height: 130.h,
+                      width: 130.w,
                     ),
                   ),
                   SizedBox(height: 24.h),

@@ -7,10 +7,7 @@ import '../models/operations_models.dart';
 class NotificationDeliveryCard extends StatelessWidget {
   final NotificationDeliveryModel delivery;
 
-  const NotificationDeliveryCard({
-    super.key,
-    required this.delivery,
-  });
+  const NotificationDeliveryCard({super.key, required this.delivery});
 
   @override
   Widget build(BuildContext context) {
@@ -20,11 +17,9 @@ class NotificationDeliveryCard extends StatelessWidget {
       margin: EdgeInsets.only(bottom: 8.h),
       padding: EdgeInsets.all(12.r),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceBright,
+        color: Colors.amber,
         borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(
-          color: theme.colorScheme.surfaceDim,
-        ),
+        border: Border.all(color: theme.colorScheme.surfaceDim),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,

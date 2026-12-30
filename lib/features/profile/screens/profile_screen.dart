@@ -43,14 +43,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final bool isRTL = Directionality.of(context) == ui.TextDirection.rtl;
-    final List<FilterModel> languageOptions = [
-      FilterModel(name: 'language_fa'.tr(), code: AppLanguages.codeFa),
-      FilterModel(name: 'language_en'.tr(), code: AppLanguages.codeEn),
-    ];
-    final String defaultLanguageTitle =
-        context.locale.languageCode == AppLanguages.fa.languageCode
-        ? 'language_fa'.tr()
-        : 'language_en'.tr();
+    // final List<FilterModel> languageOptions = [
+    //   FilterModel(name: 'language_fa'.tr(), code: AppLanguages.codeFa),
+    //   FilterModel(name: 'language_en'.tr(), code: AppLanguages.codeEn),
+    // ];
+    // final String defaultLanguageTitle =
+    //     context.locale.languageCode == AppLanguages.fa.languageCode
+    //     ? 'language_fa'.tr()
+    //     : 'language_en'.tr();
 
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
@@ -147,14 +147,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                       ),
                       if (displayName.isNotEmpty) ...[
-                        SizedBox(height: 10.h),
+                        SizedBox(height: 15.h),
                         Text(
                           displayName,
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                       ],
                       if (roleTitle.isNotEmpty) ...[
-                        SizedBox(height: 4.h),
+                        SizedBox(height: 8.h),
                         Text(
                           roleTitle,
                           style: Theme.of(context).textTheme.labelMedium
@@ -162,7 +162,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                       ],
                       if (subInfo.isNotEmpty) ...[
-                        SizedBox(height: 4.h),
+                        SizedBox(height: 8.h),
                         Text(
                           subInfo,
                           style: Theme.of(context).textTheme.bodyMedium
@@ -200,6 +200,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         horizontal: 20.w,
                       ),
                       decoration: BoxDecoration(
+                        boxShadow: [
+                          BoxShadow(
+                            color: Theme.of(context).colorScheme.onSurface
+                                .withValues(alpha: 0.1),
+                            blurRadius: 10.r,
+                            offset: Offset(0, 1.h),
+                          ),
+                        ],
                         color: Theme.of(context).colorScheme.shadow,
                         borderRadius: BorderRadius.circular(25.r),
                       ),
@@ -259,6 +267,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       decoration: BoxDecoration(
                         color: Theme.of(context).colorScheme.shadow,
                         borderRadius: BorderRadius.circular(25.r),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Theme.of(context).colorScheme.onSurface
+                                .withValues(alpha: 0.1),
+                            blurRadius: 10.r,
+                            offset: Offset(0, 1.h),
+                          ),
+                        ],
                       ),
                       child: Column(
                         spacing: 8.h,
@@ -292,60 +308,61 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             iconPath: "assets/icons/half_moon.svg",
                             title: "dark_mode".tr(),
                           ),
-                          Row(
-                            children: [
-                              SizedBox(
-                                height: 24.h,
-                                width: 24.w,
-                                child: Icon(
-                                  Icons.language_rounded,
-                                  size: 24.r,
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSecondary,
-                                ),
-                              ),
-                              SizedBox(width: 8.w),
-                              Expanded(
-                                child: DropdownWidget(
-                                  invertIconOnOpen: true,
-                                  defaultTitle: defaultLanguageTitle,
-                                  hintTextstyle: Theme.of(context)
-                                      .textTheme
-                                      .titleMedium
-                                      ?.copyWith(fontWeight: FontWeight.w600),
-                                  buttonStyleDataColor: Theme.of(context)
-                                      .colorScheme
-                                      .shadow,
-                                  buttonStyleDataPadding:
-                                      const EdgeInsetsDirectional.only(end: 0),
-                                  height: 52,
-                                  dataList: languageOptions,
-                                  hintText: "select_language".tr(),
-                                  onChanged: (value) async {
-                                    if (value == null) return;
+                          // Row(
+                          //   children: [
+                          //     SizedBox(
+                          //       height: 24.h,
+                          //       width: 24.w,
+                          //       child: Icon(
+                          //         Icons.language_rounded,
+                          //         size: 24.r,
+                          //         color: Theme.of(context)
+                          //             .colorScheme
+                          //             .onSecondary,
+                          //       ),
+                          //     ),
+                          //     SizedBox(width: 8.w),
+                          //     Expanded(
+                          //       child: DropdownWidget(
+                          //         invertIconOnOpen: true,
+                          //         defaultTitle: defaultLanguageTitle,
+                          //         hintTextstyle: Theme.of(context)
+                          //             .textTheme
+                          //             .titleMedium
+                          //             ?.copyWith(fontWeight: FontWeight.w600),
+                          //         buttonStyleDataColor: Theme.of(context)
+                          //             .colorScheme
+                          //             .shadow,
+                          //         buttonStyleDataPadding:
+                          //             const EdgeInsetsDirectional.only(end: 0),
+                          //         height: 52,
+                          //         dataList: languageOptions,
+                          //         hintText: "select_language".tr(),
+                          //         onChanged: (value) async {
+                          //           if (value == null) return;
 
-                                    if (value.code == AppLanguages.codeFa &&
-                                        context.locale.languageCode !=
-                                            AppLanguages.fa.languageCode) {
-                                      await context.setLocale(AppLanguages.fa);
-                                      await persistUserSelectedLocale(
-                                        AppLanguages.fa,
-                                      );
-                                    } else if (value.code ==
-                                            AppLanguages.codeEn &&
-                                        context.locale.languageCode !=
-                                            AppLanguages.en.languageCode) {
-                                      await context.setLocale(AppLanguages.en);
-                                      await persistUserSelectedLocale(
-                                        AppLanguages.en,
-                                      );
-                                    }
-                                  },
-                                ),
-                              ),
-                            ],
-                          ),
+                          //           if (value.code == AppLanguages.codeFa &&
+                          //               context.locale.languageCode !=
+                          //                   AppLanguages.fa.languageCode) {
+                          //             await context.setLocale(AppLanguages.fa);
+                          //             await persistUserSelectedLocale(
+                          //               AppLanguages.fa,
+                          //             );
+                          //           } else if (value.code ==
+                          //                   AppLanguages.codeEn &&
+                          //               context.locale.languageCode !=
+                          //                   AppLanguages.en.languageCode) {
+                          //             await context.setLocale(AppLanguages.en);
+                          //             await persistUserSelectedLocale(
+                          //               AppLanguages.en,
+                          //             );
+                          //           }
+                          //         },
+                          //       ),
+                          //     ),
+
+                          //   ],
+                          // ),
                           ValueListenableBuilder<AppVersionInfo?>(
                             valueListenable: UpdateService.availableUpdate,
                             builder: (context, updateInfo, _) {

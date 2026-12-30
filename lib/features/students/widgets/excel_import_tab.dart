@@ -345,11 +345,15 @@ class _ExcelImportTabState extends State<ExcelImportTab>
                     ],
                   ),
                   SizedBox(height: 10.h),
-                  OutlinedButton.icon(
-                    onPressed: importBusy ? null : _handleParentExcelImport,
-                    icon: const Icon(Icons.contact_phone_outlined),
-                    label: const Text(
-                      'ایمپورت اکسل دوم (کد ملی دانش‌آموز + موبایل ولی)',
+                  SizedBox(
+                    height: 48.h,
+                    child: OutlinedButton.icon(
+                      onPressed: importBusy ? null : _handleParentExcelImport,
+                      icon: const Icon(Icons.contact_phone_outlined),
+                      label: Text(
+                        'ایمپورت اکسل دوم (کد ملی دانش‌آموز + موبایل ولی)',
+                        style: Theme.of(context).textTheme.labelMedium,
+                      ),
                     ),
                   ),
                 ],

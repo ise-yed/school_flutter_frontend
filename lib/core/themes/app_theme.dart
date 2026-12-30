@@ -57,6 +57,7 @@ class AppTheme {
         outline: AppColors.text200Light,
         outlineVariant: AppColors.text300Light,
         scrim: AppColors.text200Light,
+        inverseSurface: AppColors.statusConfirmedBg,
       ),
       visualDensity: VisualDensity.adaptivePlatformDensity,
       inputDecorationTheme: InputDecorationTheme(
@@ -191,6 +192,7 @@ class AppTheme {
         shadow: AppColors.black100,
         outline: AppColors.text200Dark,
         scrim: AppColors.text200Dark,
+        inverseSurface: AppColors.statusConfirmedFg,
       ),
       visualDensity: VisualDensity.adaptivePlatformDensity,
       inputDecorationTheme: InputDecorationTheme(
